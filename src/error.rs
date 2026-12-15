@@ -145,7 +145,10 @@ impl fmt::Display for Error {
             Self::Engine(err) => write!(f, "sc-engine error: {err}"),
             Self::RateMatch(err) => write!(f, "rate-match error: {err}"),
             Self::GeometryOverflow { count, factor } => {
-                write!(f, "geometry {count} * {factor} overflows representable capacity")
+                write!(
+                    f,
+                    "geometry {count} * {factor} overflows representable capacity"
+                )
             }
             Self::ReserveFailed { bytes } => {
                 write!(f, "failed to reserve {bytes} bytes")
@@ -160,7 +163,10 @@ impl fmt::Display for Error {
                 )
             }
             Self::InvalidRanking { position, index } => {
-                write!(f, "ranking index {index} at position {position} is out of bounds")
+                write!(
+                    f,
+                    "ranking index {index} at position {position} is out of bounds"
+                )
             }
             Self::DuplicateIndex { index } => {
                 write!(f, "duplicate coordinate index {index}")

@@ -1,0 +1,871 @@
+pub mod polar
+pub mod polar::code
+pub enum polar::code::Constraint
+pub polar::code::Constraint::Causal
+pub polar::code::Constraint::Causal::constant: bool
+pub polar::code::Constraint::Causal::dependencies: alloc::vec::Vec<usize>
+pub polar::code::Constraint::Free
+pub polar::code::Constraint::FrozenOne
+pub polar::code::Constraint::FrozenZero
+impl core::clone::Clone for polar::code::Constraint
+pub fn polar::code::Constraint::clone(&self) -> Self
+impl core::cmp::Eq for polar::code::Constraint
+impl core::cmp::PartialEq for polar::code::Constraint
+pub fn polar::code::Constraint::eq(&self, &Self) -> bool
+impl core::fmt::Debug for polar::code::Constraint
+pub fn polar::code::Constraint::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for polar::code::Constraint
+impl core::marker::Freeze for polar::code::Constraint
+impl core::marker::Send for polar::code::Constraint
+impl core::marker::Sync for polar::code::Constraint
+impl core::marker::Unpin for polar::code::Constraint
+impl core::marker::UnsafeUnpin for polar::code::Constraint
+impl core::panic::unwind_safe::RefUnwindSafe for polar::code::Constraint
+impl core::panic::unwind_safe::UnwindSafe for polar::code::Constraint
+pub struct polar::code::AffineCode
+impl polar::code::AffineCode
+pub fn polar::code::AffineCode::check_count(&self) -> usize
+pub fn polar::code::AffineCode::check_indices(&self) -> &[u32]
+pub fn polar::code::AffineCode::check_workspace(&self) -> core::result::Result<polar::code::CheckWorkspace, polar::error::Error>
+pub fn polar::code::AffineCode::contains_bits_into(&self, &[u8], &mut polar::code::CheckWorkspace) -> core::result::Result<bool, polar::error::Error>
+pub fn polar::code::AffineCode::dimension(&self) -> usize
+pub fn polar::code::AffineCode::free_indices(&self) -> &[u32]
+pub fn polar::code::AffineCode::from_constraints(usize, &[polar::code::Constraint]) -> core::result::Result<Self, polar::error::Error>
+pub fn polar::code::AffineCode::from_polar_code(polar::code::PolarCode) -> Self
+pub fn polar::code::AffineCode::frozen_mask(&self) -> &[bool]
+pub fn polar::code::AffineCode::is_frozen(&self, usize) -> bool
+pub const fn polar::code::AffineCode::is_static(&self) -> bool
+pub const fn polar::code::AffineCode::length(&self) -> usize
+pub const fn polar::code::AffineCode::pac(&self) -> core::option::Option<&polar::precode::Pac>
+pub fn polar::code::AffineCode::pc_coords(&self) -> &[u32]
+pub fn polar::code::AffineCode::syndrome_bits_into(&self, &[u8], &mut [u8], &mut polar::code::CheckWorkspace) -> core::result::Result<(), polar::error::Error>
+pub const fn polar::code::AffineCode::tree(&self) -> &sc_engine::tree::compile::PolarTree
+impl core::clone::Clone for polar::code::AffineCode
+pub fn polar::code::AffineCode::clone(&self) -> Self
+impl core::cmp::Eq for polar::code::AffineCode
+impl core::cmp::PartialEq for polar::code::AffineCode
+pub fn polar::code::AffineCode::eq(&self, &Self) -> bool
+impl core::convert::From<polar::code::PolarCode> for polar::code::AffineCode
+pub fn polar::code::AffineCode::from(polar::code::PolarCode) -> Self
+impl core::fmt::Debug for polar::code::AffineCode
+pub fn polar::code::AffineCode::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for polar::code::AffineCode
+impl polar::code::PolarPresentation for polar::code::AffineCode
+impl core::marker::Freeze for polar::code::AffineCode
+impl core::marker::Send for polar::code::AffineCode
+impl core::marker::Sync for polar::code::AffineCode
+impl core::marker::Unpin for polar::code::AffineCode
+impl core::marker::UnsafeUnpin for polar::code::AffineCode
+impl core::panic::unwind_safe::RefUnwindSafe for polar::code::AffineCode
+impl core::panic::unwind_safe::UnwindSafe for polar::code::AffineCode
+pub struct polar::code::CheckWorkspace
+impl polar::code::CheckWorkspace
+pub fn polar::code::CheckWorkspace::is_empty(&self) -> bool
+pub fn polar::code::CheckWorkspace::len(&self) -> usize
+pub fn polar::code::CheckWorkspace::reset(&mut self)
+impl core::clone::Clone for polar::code::CheckWorkspace
+pub fn polar::code::CheckWorkspace::clone(&self) -> Self
+impl core::cmp::Eq for polar::code::CheckWorkspace
+impl core::cmp::PartialEq for polar::code::CheckWorkspace
+pub fn polar::code::CheckWorkspace::eq(&self, &Self) -> bool
+impl core::fmt::Debug for polar::code::CheckWorkspace
+pub fn polar::code::CheckWorkspace::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for polar::code::CheckWorkspace
+impl core::marker::Freeze for polar::code::CheckWorkspace
+impl core::marker::Send for polar::code::CheckWorkspace
+impl core::marker::Sync for polar::code::CheckWorkspace
+impl core::marker::Unpin for polar::code::CheckWorkspace
+impl core::marker::UnsafeUnpin for polar::code::CheckWorkspace
+impl core::panic::unwind_safe::RefUnwindSafe for polar::code::CheckWorkspace
+impl core::panic::unwind_safe::UnwindSafe for polar::code::CheckWorkspace
+pub struct polar::code::PolarCode
+impl polar::code::PolarCode
+pub fn polar::code::PolarCode::check_indices(&self) -> &[u32]
+pub fn polar::code::PolarCode::check_workspace(&self) -> core::result::Result<polar::code::CheckWorkspace, polar::error::Error>
+pub fn polar::code::PolarCode::contains_bits_into(&self, &[u8], &mut polar::code::CheckWorkspace) -> core::result::Result<bool, polar::error::Error>
+pub fn polar::code::PolarCode::free_indices(&self) -> &[u32]
+pub fn polar::code::PolarCode::from_constraints(usize, &[polar::code::Constraint]) -> core::result::Result<Self, polar::error::Error>
+pub fn polar::code::PolarCode::from_frozen_set(&polar::construction::FrozenSet) -> core::result::Result<Self, polar::error::Error>
+pub fn polar::code::PolarCode::from_pac(&polar::construction::FrozenSet, &polar::precode::Pac, usize) -> core::result::Result<Self, polar::error::Error>
+pub fn polar::code::PolarCode::from_parity_checks(&polar::precode::ParityChecks) -> core::result::Result<Self, polar::error::Error>
+pub fn polar::code::PolarCode::frozen_mask(&self) -> &[bool]
+pub fn polar::code::PolarCode::is_frozen(&self, usize) -> bool
+pub const fn polar::code::PolarCode::is_static(&self) -> bool
+pub const fn polar::code::PolarCode::pac(&self) -> core::option::Option<&polar::precode::Pac>
+pub fn polar::code::PolarCode::pc_coords(&self) -> &[u32]
+pub fn polar::code::PolarCode::syndrome_bits_into(&self, &[u8], &mut [u8], &mut polar::code::CheckWorkspace) -> core::result::Result<(), polar::error::Error>
+pub const fn polar::code::PolarCode::tree(&self) -> &sc_engine::tree::compile::PolarTree
+impl core::clone::Clone for polar::code::PolarCode
+pub fn polar::code::PolarCode::clone(&self) -> Self
+impl core::cmp::Eq for polar::code::PolarCode
+impl core::cmp::PartialEq for polar::code::PolarCode
+pub fn polar::code::PolarCode::eq(&self, &Self) -> bool
+impl core::convert::From<polar::code::PolarCode> for polar::code::AffineCode
+pub fn polar::code::AffineCode::from(polar::code::PolarCode) -> Self
+impl core::fmt::Debug for polar::code::PolarCode
+pub fn polar::code::PolarCode::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for polar::code::PolarCode
+impl linear_code::code::Code for polar::code::PolarCode
+pub type polar::code::PolarCode::Field = fgf::field::finite_field::FiniteField<2, 1, fgf::field::binary::poly::Polynomial<3>>
+pub fn polar::code::PolarCode::length(&self) -> usize
+impl linear_code::code::Dimension for polar::code::PolarCode
+pub fn polar::code::PolarCode::dimension(&self) -> usize
+impl linear_code::code::Membership for polar::code::PolarCode
+pub type polar::code::PolarCode::Error = polar::error::Error
+pub type polar::code::PolarCode::Workspace = polar::code::CheckWorkspace
+pub fn polar::code::PolarCode::contains(&self, &[linear_code::code::Symbol<Self>], &mut Self::Workspace) -> core::result::Result<bool, Self::Error>
+pub fn polar::code::PolarCode::membership_workspace(&self) -> core::result::Result<Self::Workspace, Self::Error>
+impl linear_code::code::Syndrome for polar::code::PolarCode
+pub type polar::code::PolarCode::Error = polar::error::Error
+pub type polar::code::PolarCode::Workspace = polar::code::CheckWorkspace
+pub fn polar::code::PolarCode::check_count(&self) -> usize
+pub fn polar::code::PolarCode::syndrome_into(&self, &[linear_code::code::Symbol<Self>], &mut [linear_code::code::Symbol<Self>], &mut Self::Workspace) -> core::result::Result<(), Self::Error>
+pub fn polar::code::PolarCode::syndrome_workspace(&self) -> core::result::Result<Self::Workspace, Self::Error>
+impl polar::code::PolarPresentation for polar::code::PolarCode
+impl core::marker::Freeze for polar::code::PolarCode
+impl core::marker::Send for polar::code::PolarCode
+impl core::marker::Sync for polar::code::PolarCode
+impl core::marker::Unpin for polar::code::PolarCode
+impl core::marker::UnsafeUnpin for polar::code::PolarCode
+impl core::panic::unwind_safe::RefUnwindSafe for polar::code::PolarCode
+impl core::panic::unwind_safe::UnwindSafe for polar::code::PolarCode
+pub trait polar::code::PolarPresentation: polar::code::constraint::private::Sealed + polar::code::constraint::private::PolarReprAccess
+impl polar::code::PolarPresentation for polar::code::AffineCode
+impl polar::code::PolarPresentation for polar::code::PolarCode
+pub fn polar::code::bits_to_word_into(&[u8], &mut [fgf::field::Elem<linear_code::code::Gf1>]) -> core::result::Result<(), polar::error::Error>
+pub fn polar::code::word_to_bits_into(&[fgf::field::Elem<linear_code::code::Gf1>], &mut [u8])
+pub mod polar::construction
+pub struct polar::construction::FrozenSet
+impl polar::construction::FrozenSet
+pub fn polar::construction::FrozenSet::dimension(&self) -> usize
+pub fn polar::construction::FrozenSet::from_frozen_mask(&[bool]) -> core::result::Result<Self, polar::error::Error>
+pub fn polar::construction::FrozenSet::from_information_set(usize, &[usize]) -> core::result::Result<Self, polar::error::Error>
+pub fn polar::construction::FrozenSet::from_order(&polar::construction::ReliabilityOrder, usize) -> core::result::Result<Self, polar::error::Error>
+pub fn polar::construction::FrozenSet::from_order_excluding(&polar::construction::ReliabilityOrder, usize, &[bool]) -> core::result::Result<Self, polar::error::Error>
+pub fn polar::construction::FrozenSet::frozen_count(&self) -> usize
+pub fn polar::construction::FrozenSet::frozen_mask(&self) -> &[bool]
+pub fn polar::construction::FrozenSet::info_indices(&self) -> &[u32]
+pub fn polar::construction::FrozenSet::is_frozen(&self, usize) -> bool
+pub fn polar::construction::FrozenSet::length(&self) -> usize
+impl core::clone::Clone for polar::construction::FrozenSet
+pub fn polar::construction::FrozenSet::clone(&self) -> Self
+impl core::cmp::Eq for polar::construction::FrozenSet
+impl core::cmp::PartialEq for polar::construction::FrozenSet
+pub fn polar::construction::FrozenSet::eq(&self, &Self) -> bool
+impl core::fmt::Debug for polar::construction::FrozenSet
+pub fn polar::construction::FrozenSet::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for polar::construction::FrozenSet
+impl core::marker::Freeze for polar::construction::FrozenSet
+impl core::marker::Send for polar::construction::FrozenSet
+impl core::marker::Sync for polar::construction::FrozenSet
+impl core::marker::Unpin for polar::construction::FrozenSet
+impl core::marker::UnsafeUnpin for polar::construction::FrozenSet
+impl core::panic::unwind_safe::RefUnwindSafe for polar::construction::FrozenSet
+impl core::panic::unwind_safe::UnwindSafe for polar::construction::FrozenSet
+pub struct polar::construction::ReliabilityOrder
+impl polar::construction::ReliabilityOrder
+pub fn polar::construction::ReliabilityOrder::as_slice(&self) -> &[u32]
+pub fn polar::construction::ReliabilityOrder::from_ranking(&[usize]) -> core::result::Result<Self, polar::error::Error>
+pub fn polar::construction::ReliabilityOrder::from_scores_ascending(&[f64]) -> core::result::Result<Self, polar::error::Error>
+pub fn polar::construction::ReliabilityOrder::from_scores_descending(&[f64]) -> core::result::Result<Self, polar::error::Error>
+pub fn polar::construction::ReliabilityOrder::is_empty(&self) -> bool
+pub fn polar::construction::ReliabilityOrder::len(&self) -> usize
+pub fn polar::construction::ReliabilityOrder::rank_of(&self, usize) -> core::option::Option<usize>
+impl core::clone::Clone for polar::construction::ReliabilityOrder
+pub fn polar::construction::ReliabilityOrder::clone(&self) -> Self
+impl core::cmp::Eq for polar::construction::ReliabilityOrder
+impl core::cmp::PartialEq for polar::construction::ReliabilityOrder
+pub fn polar::construction::ReliabilityOrder::eq(&self, &Self) -> bool
+impl core::fmt::Debug for polar::construction::ReliabilityOrder
+pub fn polar::construction::ReliabilityOrder::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for polar::construction::ReliabilityOrder
+impl core::marker::Freeze for polar::construction::ReliabilityOrder
+impl core::marker::Send for polar::construction::ReliabilityOrder
+impl core::marker::Sync for polar::construction::ReliabilityOrder
+impl core::marker::Unpin for polar::construction::ReliabilityOrder
+impl core::marker::UnsafeUnpin for polar::construction::ReliabilityOrder
+impl core::panic::unwind_safe::RefUnwindSafe for polar::construction::ReliabilityOrder
+impl core::panic::unwind_safe::UnwindSafe for polar::construction::ReliabilityOrder
+pub fn polar::construction::bec_log_odds(usize, f64) -> core::result::Result<polar::construction::ReliabilityOrder, polar::error::Error>
+pub fn polar::construction::from_frozen_mask(&[bool]) -> core::result::Result<polar::construction::FrozenSet, polar::error::Error>
+pub fn polar::construction::from_information_set(usize, &[usize]) -> core::result::Result<polar::construction::FrozenSet, polar::error::Error>
+pub fn polar::construction::gaussian_approximation(usize, f64) -> core::result::Result<polar::construction::ReliabilityOrder, polar::error::Error>
+pub fn polar::construction::polarization_weight(usize) -> core::result::Result<polar::construction::ReliabilityOrder, polar::error::Error>
+pub fn polar::construction::polarization_weight_with_beta(usize, f64) -> core::result::Result<polar::construction::ReliabilityOrder, polar::error::Error>
+pub fn polar::construction::reed_muller(usize, usize) -> core::result::Result<polar::construction::FrozenSet, polar::error::Error>
+pub fn polar::construction::rm_polar(usize, usize, &polar::construction::ReliabilityOrder) -> core::result::Result<polar::construction::FrozenSet, polar::error::Error>
+pub mod polar::crc
+pub enum polar::crc::CrcPolicy
+pub polar::crc::CrcPolicy::CausalAffine
+pub polar::crc::CrcPolicy::PostList
+impl core::clone::Clone for polar::crc::CrcPolicy
+pub fn polar::crc::CrcPolicy::clone(&self) -> Self
+impl core::cmp::Eq for polar::crc::CrcPolicy
+impl core::cmp::PartialEq for polar::crc::CrcPolicy
+pub fn polar::crc::CrcPolicy::eq(&self, &Self) -> bool
+impl core::fmt::Debug for polar::crc::CrcPolicy
+pub fn polar::crc::CrcPolicy::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for polar::crc::CrcPolicy
+impl core::marker::StructuralPartialEq for polar::crc::CrcPolicy
+impl core::marker::Freeze for polar::crc::CrcPolicy
+impl core::marker::Send for polar::crc::CrcPolicy
+impl core::marker::Sync for polar::crc::CrcPolicy
+impl core::marker::Unpin for polar::crc::CrcPolicy
+impl core::marker::UnsafeUnpin for polar::crc::CrcPolicy
+impl core::panic::unwind_safe::RefUnwindSafe for polar::crc::CrcPolicy
+impl core::panic::unwind_safe::UnwindSafe for polar::crc::CrcPolicy
+pub struct polar::crc::Crc
+impl polar::crc::Crc
+pub fn polar::crc::Crc::append_into(&self, &[u8], &mut [u8]) -> core::result::Result<(), polar::error::Error>
+pub fn polar::crc::Crc::compute(&self, &[u8]) -> core::result::Result<u32, polar::error::Error>
+pub const fn polar::crc::Crc::crc11() -> Self
+pub const fn polar::crc::Crc::crc16_ccitt() -> Self
+pub const fn polar::crc::Crc::crc24c() -> Self
+pub const fn polar::crc::Crc::crc24c_dci(u16) -> Self
+pub const fn polar::crc::Crc::crc6() -> Self
+pub const fn polar::crc::Crc::crc8() -> Self
+pub const fn polar::crc::Crc::custom(usize, u64, bool, u32) -> core::result::Result<Self, polar::error::Error>
+pub const fn polar::crc::Crc::degree(&self) -> usize
+pub const fn polar::crc::Crc::polynomial(&self) -> u64
+pub const fn polar::crc::Crc::prefix_ones(&self) -> bool
+pub fn polar::crc::Crc::verify(&self, &[u8]) -> core::result::Result<bool, polar::error::Error>
+pub const fn polar::crc::Crc::xor_mask(&self) -> u32
+impl core::clone::Clone for polar::crc::Crc
+pub fn polar::crc::Crc::clone(&self) -> Self
+impl core::cmp::Eq for polar::crc::Crc
+impl core::cmp::PartialEq for polar::crc::Crc
+pub fn polar::crc::Crc::eq(&self, &Self) -> bool
+impl core::fmt::Debug for polar::crc::Crc
+pub fn polar::crc::Crc::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for polar::crc::Crc
+impl core::marker::StructuralPartialEq for polar::crc::Crc
+impl core::marker::Freeze for polar::crc::Crc
+impl core::marker::Send for polar::crc::Crc
+impl core::marker::Sync for polar::crc::Crc
+impl core::marker::Unpin for polar::crc::Crc
+impl core::marker::UnsafeUnpin for polar::crc::Crc
+impl core::panic::unwind_safe::RefUnwindSafe for polar::crc::Crc
+impl core::panic::unwind_safe::UnwindSafe for polar::crc::Crc
+pub struct polar::crc::CrcPlan
+impl polar::crc::CrcPlan
+pub fn polar::crc::CrcPlan::coded_len(&self) -> usize
+pub fn polar::crc::CrcPlan::crc(&self) -> polar::crc::Crc
+pub fn polar::crc::CrcPlan::encode_into(&self, &[u8], &mut [u8], &mut polar::crc::CrcWorkspace) -> core::result::Result<(), polar::error::Error>
+pub fn polar::crc::CrcPlan::extract_payload_into(&self, &[u8], &mut [u8], &mut polar::crc::CrcWorkspace)
+pub fn polar::crc::CrcPlan::interleaver(&self) -> &polar::crc::InputInterleaver
+pub fn polar::crc::CrcPlan::new(polar::crc::Crc, polar::crc::InputInterleaver, polar::crc::CrcPolicy) -> core::result::Result<Self, polar::error::Error>
+pub fn polar::crc::CrcPlan::payload_len(&self) -> usize
+pub fn polar::crc::CrcPlan::policy(&self) -> polar::crc::CrcPolicy
+pub fn polar::crc::CrcPlan::to_causal_constraints(&self, &polar::construction::FrozenSet) -> core::result::Result<alloc::vec::Vec<polar::code::Constraint>, polar::error::Error>
+pub fn polar::crc::CrcPlan::verify_interleaved(&self, &[u8], &mut polar::crc::CrcWorkspace) -> core::result::Result<bool, polar::error::Error>
+pub fn polar::crc::CrcPlan::workspace(&self) -> core::result::Result<polar::crc::CrcWorkspace, polar::error::Error>
+impl core::clone::Clone for polar::crc::CrcPlan
+pub fn polar::crc::CrcPlan::clone(&self) -> Self
+impl core::cmp::Eq for polar::crc::CrcPlan
+impl core::cmp::PartialEq for polar::crc::CrcPlan
+pub fn polar::crc::CrcPlan::eq(&self, &Self) -> bool
+impl core::fmt::Debug for polar::crc::CrcPlan
+pub fn polar::crc::CrcPlan::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for polar::crc::CrcPlan
+impl core::marker::Freeze for polar::crc::CrcPlan
+impl core::marker::Send for polar::crc::CrcPlan
+impl core::marker::Sync for polar::crc::CrcPlan
+impl core::marker::Unpin for polar::crc::CrcPlan
+impl core::marker::UnsafeUnpin for polar::crc::CrcPlan
+impl core::panic::unwind_safe::RefUnwindSafe for polar::crc::CrcPlan
+impl core::panic::unwind_safe::UnwindSafe for polar::crc::CrcPlan
+pub struct polar::crc::CrcWorkspace
+impl polar::crc::CrcWorkspace
+pub fn polar::crc::CrcWorkspace::is_empty(&self) -> bool
+pub fn polar::crc::CrcWorkspace::len(&self) -> usize
+pub fn polar::crc::CrcWorkspace::reset(&mut self)
+impl core::clone::Clone for polar::crc::CrcWorkspace
+pub fn polar::crc::CrcWorkspace::clone(&self) -> Self
+impl core::fmt::Debug for polar::crc::CrcWorkspace
+pub fn polar::crc::CrcWorkspace::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for polar::crc::CrcWorkspace
+impl core::marker::Send for polar::crc::CrcWorkspace
+impl core::marker::Sync for polar::crc::CrcWorkspace
+impl core::marker::Unpin for polar::crc::CrcWorkspace
+impl core::marker::UnsafeUnpin for polar::crc::CrcWorkspace
+impl core::panic::unwind_safe::RefUnwindSafe for polar::crc::CrcWorkspace
+impl core::panic::unwind_safe::UnwindSafe for polar::crc::CrcWorkspace
+pub struct polar::crc::InputInterleaver
+impl polar::crc::InputInterleaver
+pub fn polar::crc::InputInterleaver::deinterleave_into(&self, &[u8], &mut [u8])
+pub fn polar::crc::InputInterleaver::from_master_subsequence(&[u8], usize) -> core::result::Result<Self, polar::error::Error>
+pub fn polar::crc::InputInterleaver::from_permutation(&[usize]) -> core::result::Result<Self, polar::error::Error>
+pub fn polar::crc::InputInterleaver::identity(usize) -> core::result::Result<Self, polar::error::Error>
+pub fn polar::crc::InputInterleaver::interleave_into(&self, &[u8], &mut [u8])
+pub fn polar::crc::InputInterleaver::inv_perm(&self) -> &[u32]
+pub fn polar::crc::InputInterleaver::is_empty(&self) -> bool
+pub fn polar::crc::InputInterleaver::is_identity(&self) -> bool
+pub fn polar::crc::InputInterleaver::len(&self) -> usize
+pub fn polar::crc::InputInterleaver::nr_downlink(usize) -> core::result::Result<Self, polar::error::Error>
+pub fn polar::crc::InputInterleaver::perm(&self) -> &[u32]
+impl core::clone::Clone for polar::crc::InputInterleaver
+pub fn polar::crc::InputInterleaver::clone(&self) -> Self
+impl core::cmp::Eq for polar::crc::InputInterleaver
+impl core::cmp::PartialEq for polar::crc::InputInterleaver
+pub fn polar::crc::InputInterleaver::eq(&self, &Self) -> bool
+impl core::fmt::Debug for polar::crc::InputInterleaver
+pub fn polar::crc::InputInterleaver::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for polar::crc::InputInterleaver
+impl core::marker::Freeze for polar::crc::InputInterleaver
+impl core::marker::Send for polar::crc::InputInterleaver
+impl core::marker::Sync for polar::crc::InputInterleaver
+impl core::marker::Unpin for polar::crc::InputInterleaver
+impl core::marker::UnsafeUnpin for polar::crc::InputInterleaver
+impl core::panic::unwind_safe::RefUnwindSafe for polar::crc::InputInterleaver
+impl core::panic::unwind_safe::UnwindSafe for polar::crc::InputInterleaver
+pub mod polar::decode
+pub enum polar::decode::Outcome<R>
+pub polar::decode::Outcome::Tentative(R)
+pub polar::decode::Outcome::Verified(R)
+impl<R> polar::decode::Outcome<R>
+pub fn polar::decode::Outcome<R>::into_inner(self) -> R
+pub const fn polar::decode::Outcome<R>::is_verified(&self) -> bool
+pub const fn polar::decode::Outcome<R>::report(&self) -> &R
+impl<R: core::clone::Clone> core::clone::Clone for polar::decode::Outcome<R>
+pub fn polar::decode::Outcome<R>::clone(&self) -> Self
+impl<R: core::cmp::Eq> core::cmp::Eq for polar::decode::Outcome<R>
+impl<R: core::cmp::PartialEq> core::cmp::PartialEq for polar::decode::Outcome<R>
+pub fn polar::decode::Outcome<R>::eq(&self, &Self) -> bool
+impl<R: core::cmp::PartialEq> core::marker::StructuralPartialEq for polar::decode::Outcome<R>
+impl<R: core::fmt::Debug> core::fmt::Debug for polar::decode::Outcome<R>
+pub fn polar::decode::Outcome<R>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<R: core::marker::Copy> core::marker::Copy for polar::decode::Outcome<R>
+impl<R> core::marker::Freeze for polar::decode::Outcome<R> where R: core::marker::Freeze + core::marker::Freeze
+impl<R> core::marker::Send for polar::decode::Outcome<R> where R: core::marker::Send + core::marker::Send
+impl<R> core::marker::Sync for polar::decode::Outcome<R> where R: core::marker::Sync + core::marker::Sync
+impl<R> core::marker::Unpin for polar::decode::Outcome<R> where R: core::marker::Unpin + core::marker::Unpin
+impl<R> core::marker::UnsafeUnpin for polar::decode::Outcome<R> where R: core::marker::UnsafeUnpin + core::marker::UnsafeUnpin
+impl<R> core::panic::unwind_safe::RefUnwindSafe for polar::decode::Outcome<R> where R: core::panic::unwind_safe::RefUnwindSafe + core::panic::unwind_safe::RefUnwindSafe
+impl<R> core::panic::unwind_safe::UnwindSafe for polar::decode::Outcome<R> where R: core::panic::unwind_safe::UnwindSafe + core::panic::unwind_safe::UnwindSafe
+pub enum polar::decode::OuterCheckStatus
+pub polar::decode::OuterCheckStatus::CausalConstrained
+pub polar::decode::OuterCheckStatus::Failed
+pub polar::decode::OuterCheckStatus::NotRequested
+pub polar::decode::OuterCheckStatus::Passed
+impl core::clone::Clone for polar::decode::OuterCheckStatus
+pub fn polar::decode::OuterCheckStatus::clone(&self) -> Self
+impl core::cmp::Eq for polar::decode::OuterCheckStatus
+impl core::cmp::PartialEq for polar::decode::OuterCheckStatus
+pub fn polar::decode::OuterCheckStatus::eq(&self, &Self) -> bool
+impl core::fmt::Debug for polar::decode::OuterCheckStatus
+pub fn polar::decode::OuterCheckStatus::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for polar::decode::OuterCheckStatus
+impl core::marker::StructuralPartialEq for polar::decode::OuterCheckStatus
+impl core::marker::Freeze for polar::decode::OuterCheckStatus
+impl core::marker::Send for polar::decode::OuterCheckStatus
+impl core::marker::Sync for polar::decode::OuterCheckStatus
+impl core::marker::Unpin for polar::decode::OuterCheckStatus
+impl core::marker::UnsafeUnpin for polar::decode::OuterCheckStatus
+impl core::panic::unwind_safe::RefUnwindSafe for polar::decode::OuterCheckStatus
+impl core::panic::unwind_safe::UnwindSafe for polar::decode::OuterCheckStatus
+pub struct polar::decode::BatchScWorkspaces<L>
+impl<L: softmetric::llr::repr::Llr> polar::decode::BatchScWorkspaces<L>
+pub fn polar::decode::BatchScWorkspaces<L>::new<C: polar::code::PolarPresentation>(&polar::decode::ScDecoder<'_, C>, usize) -> core::result::Result<Self, polar::error::Error>
+impl<L> polar::decode::BatchScWorkspaces<L>
+pub fn polar::decode::BatchScWorkspaces<L>::is_empty(&self) -> bool
+pub fn polar::decode::BatchScWorkspaces<L>::reset(&mut self)
+pub fn polar::decode::BatchScWorkspaces<L>::workers(&self) -> usize
+impl<L> core::clone::Clone for polar::decode::BatchScWorkspaces<L>
+pub fn polar::decode::BatchScWorkspaces<L>::clone(&self) -> Self
+impl<L> core::fmt::Debug for polar::decode::BatchScWorkspaces<L>
+pub fn polar::decode::BatchScWorkspaces<L>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<L> core::marker::Freeze for polar::decode::BatchScWorkspaces<L> where alloc::vec::Vec<polar::decode::ScWorkspace<L>>: core::marker::Freeze
+impl<L> core::marker::Send for polar::decode::BatchScWorkspaces<L> where alloc::vec::Vec<polar::decode::ScWorkspace<L>>: core::marker::Send
+impl<L> core::marker::Sync for polar::decode::BatchScWorkspaces<L> where alloc::vec::Vec<polar::decode::ScWorkspace<L>>: core::marker::Sync
+impl<L> core::marker::Unpin for polar::decode::BatchScWorkspaces<L> where alloc::vec::Vec<polar::decode::ScWorkspace<L>>: core::marker::Unpin
+impl<L> core::marker::UnsafeUnpin for polar::decode::BatchScWorkspaces<L> where alloc::vec::Vec<polar::decode::ScWorkspace<L>>: core::marker::UnsafeUnpin
+impl<L> core::panic::unwind_safe::RefUnwindSafe for polar::decode::BatchScWorkspaces<L> where alloc::vec::Vec<polar::decode::ScWorkspace<L>>: core::panic::unwind_safe::RefUnwindSafe
+impl<L> core::panic::unwind_safe::UnwindSafe for polar::decode::BatchScWorkspaces<L> where alloc::vec::Vec<polar::decode::ScWorkspace<L>>: core::panic::unwind_safe::UnwindSafe
+pub struct polar::decode::BatchSclWorkspaces<L: softmetric::llr::repr::Llr>
+impl<L: softmetric::llr::repr::Llr> polar::decode::BatchSclWorkspaces<L>
+pub fn polar::decode::BatchSclWorkspaces<L>::is_empty(&self) -> bool
+pub fn polar::decode::BatchSclWorkspaces<L>::new<C: polar::code::PolarPresentation>(&polar::decode::SclDecoder<'_, C>, usize) -> core::result::Result<Self, polar::error::Error>
+pub fn polar::decode::BatchSclWorkspaces<L>::reset(&mut self)
+pub fn polar::decode::BatchSclWorkspaces<L>::workers(&self) -> usize
+impl<L: softmetric::llr::repr::Llr> core::fmt::Debug for polar::decode::BatchSclWorkspaces<L>
+pub fn polar::decode::BatchSclWorkspaces<L>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<L> core::marker::Freeze for polar::decode::BatchSclWorkspaces<L> where alloc::vec::Vec<polar::decode::SclWorkspace<L>>: core::marker::Freeze
+impl<L> core::marker::Send for polar::decode::BatchSclWorkspaces<L> where alloc::vec::Vec<polar::decode::SclWorkspace<L>>: core::marker::Send
+impl<L> core::marker::Sync for polar::decode::BatchSclWorkspaces<L> where alloc::vec::Vec<polar::decode::SclWorkspace<L>>: core::marker::Sync
+impl<L> core::marker::Unpin for polar::decode::BatchSclWorkspaces<L> where alloc::vec::Vec<polar::decode::SclWorkspace<L>>: core::marker::Unpin
+impl<L> core::marker::UnsafeUnpin for polar::decode::BatchSclWorkspaces<L> where alloc::vec::Vec<polar::decode::SclWorkspace<L>>: core::marker::UnsafeUnpin
+impl<L> core::panic::unwind_safe::RefUnwindSafe for polar::decode::BatchSclWorkspaces<L> where alloc::vec::Vec<polar::decode::SclWorkspace<L>>: core::panic::unwind_safe::RefUnwindSafe
+impl<L> core::panic::unwind_safe::UnwindSafe for polar::decode::BatchSclWorkspaces<L> where alloc::vec::Vec<polar::decode::SclWorkspace<L>>: core::panic::unwind_safe::UnwindSafe
+pub struct polar::decode::Report
+pub polar::decode::Report::outer_check: polar::decode::OuterCheckStatus
+pub polar::decode::Report::path_metric: sc_engine::types::PathMetric
+pub polar::decode::Report::selected_rank: usize
+pub polar::decode::Report::surviving_paths: usize
+impl core::clone::Clone for polar::decode::Report
+pub fn polar::decode::Report::clone(&self) -> Self
+impl core::cmp::PartialEq for polar::decode::Report
+pub fn polar::decode::Report::eq(&self, &Self) -> bool
+impl core::fmt::Debug for polar::decode::Report
+pub fn polar::decode::Report::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for polar::decode::Report
+impl core::marker::StructuralPartialEq for polar::decode::Report
+impl core::marker::Freeze for polar::decode::Report
+impl core::marker::Send for polar::decode::Report
+impl core::marker::Sync for polar::decode::Report
+impl core::marker::Unpin for polar::decode::Report
+impl core::marker::UnsafeUnpin for polar::decode::Report
+impl core::panic::unwind_safe::RefUnwindSafe for polar::decode::Report
+impl core::panic::unwind_safe::UnwindSafe for polar::decode::Report
+pub struct polar::decode::ScDecoder<'c, C: polar::code::PolarPresentation>
+impl<'c, C: polar::code::PolarPresentation> polar::decode::ScDecoder<'c, C>
+pub const fn polar::decode::ScDecoder<'c, C>::code(&self) -> &'c C
+pub fn polar::decode::ScDecoder<'c, C>::decode_into<L: softmetric::llr::repr::Llr>(&self, &[L], &mut polar::decode::ScWorkspace<L>, &mut [u8]) -> core::result::Result<polar::decode::Outcome<polar::decode::Report>, polar::error::Error>
+pub fn polar::decode::ScDecoder<'c, C>::new(&'c C, sc_engine::types::Rule, sc_engine::types::Traversal) -> core::result::Result<Self, polar::error::Error>
+pub const fn polar::decode::ScDecoder<'c, C>::rule(&self) -> sc_engine::types::Rule
+pub const fn polar::decode::ScDecoder<'c, C>::traversal(&self) -> sc_engine::types::Traversal
+pub fn polar::decode::ScDecoder<'c, C>::workspace<L: softmetric::llr::repr::Llr>(&self) -> core::result::Result<polar::decode::ScWorkspace<L>, polar::error::Error>
+impl<C: polar::code::PolarPresentation + core::cmp::Eq> core::cmp::Eq for polar::decode::ScDecoder<'_, C>
+impl<C: polar::code::PolarPresentation + core::cmp::PartialEq> core::cmp::PartialEq for polar::decode::ScDecoder<'_, C>
+pub fn polar::decode::ScDecoder<'_, C>::eq(&self, &Self) -> bool
+impl<C: polar::code::PolarPresentation> core::clone::Clone for polar::decode::ScDecoder<'_, C>
+pub fn polar::decode::ScDecoder<'_, C>::clone(&self) -> Self
+impl<C: polar::code::PolarPresentation> core::fmt::Debug for polar::decode::ScDecoder<'_, C>
+pub fn polar::decode::ScDecoder<'_, C>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<C: polar::code::PolarPresentation> core::marker::Copy for polar::decode::ScDecoder<'_, C>
+impl<'c, C> core::marker::Freeze for polar::decode::ScDecoder<'c, C> where &'c C: core::marker::Freeze
+impl<'c, C> core::marker::Send for polar::decode::ScDecoder<'c, C> where &'c C: core::marker::Send
+impl<'c, C> core::marker::Sync for polar::decode::ScDecoder<'c, C> where &'c C: core::marker::Sync
+impl<'c, C> core::marker::Unpin for polar::decode::ScDecoder<'c, C> where &'c C: core::marker::Unpin
+impl<'c, C> core::marker::UnsafeUnpin for polar::decode::ScDecoder<'c, C> where &'c C: core::marker::UnsafeUnpin
+impl<'c, C> core::panic::unwind_safe::RefUnwindSafe for polar::decode::ScDecoder<'c, C> where &'c C: core::panic::unwind_safe::RefUnwindSafe
+impl<'c, C> core::panic::unwind_safe::UnwindSafe for polar::decode::ScDecoder<'c, C> where &'c C: core::panic::unwind_safe::UnwindSafe
+pub struct polar::decode::ScWorkspace<L>
+impl<L> polar::decode::ScWorkspace<L>
+pub const fn polar::decode::ScWorkspace<L>::is_empty(&self) -> bool
+pub const fn polar::decode::ScWorkspace<L>::len(&self) -> usize
+pub fn polar::decode::ScWorkspace<L>::reset(&mut self)
+pub fn polar::decode::ScWorkspace<L>::u_hat(&self) -> core::option::Option<&[u8]>
+pub fn polar::decode::ScWorkspace<L>::x_hat(&self) -> core::option::Option<&[u8]>
+impl<L> core::clone::Clone for polar::decode::ScWorkspace<L>
+pub fn polar::decode::ScWorkspace<L>::clone(&self) -> Self
+impl<L> core::fmt::Debug for polar::decode::ScWorkspace<L>
+pub fn polar::decode::ScWorkspace<L>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<L> core::marker::Freeze for polar::decode::ScWorkspace<L> where sc_engine::sc::workspace::ScWorkspace<L>: core::marker::Freeze
+impl<L> core::marker::Send for polar::decode::ScWorkspace<L> where sc_engine::sc::workspace::ScWorkspace<L>: core::marker::Send
+impl<L> core::marker::Sync for polar::decode::ScWorkspace<L> where sc_engine::sc::workspace::ScWorkspace<L>: core::marker::Sync
+impl<L> core::marker::Unpin for polar::decode::ScWorkspace<L> where sc_engine::sc::workspace::ScWorkspace<L>: core::marker::Unpin
+impl<L> core::marker::UnsafeUnpin for polar::decode::ScWorkspace<L> where sc_engine::sc::workspace::ScWorkspace<L>: core::marker::UnsafeUnpin
+impl<L> core::panic::unwind_safe::RefUnwindSafe for polar::decode::ScWorkspace<L> where sc_engine::sc::workspace::ScWorkspace<L>: core::panic::unwind_safe::RefUnwindSafe
+impl<L> core::panic::unwind_safe::UnwindSafe for polar::decode::ScWorkspace<L> where sc_engine::sc::workspace::ScWorkspace<L>: core::panic::unwind_safe::UnwindSafe
+pub struct polar::decode::SclDecoder<'c, C: polar::code::PolarPresentation>
+impl<'c, C: polar::code::PolarPresentation> polar::decode::SclDecoder<'c, C>
+pub const fn polar::decode::SclDecoder<'c, C>::code(&self) -> &'c C
+pub fn polar::decode::SclDecoder<'c, C>::decode_checked_into<L: softmetric::llr::repr::Llr>(&self, &[L], core::option::Option<&polar::crc::CrcPlan>, &mut polar::decode::SclWorkspace<L>, &mut [u8]) -> core::result::Result<core::option::Option<polar::decode::Report>, polar::error::Error>
+pub fn polar::decode::SclDecoder<'c, C>::decode_crc_into<L: softmetric::llr::repr::Llr>(&self, &[L], &polar::crc::CrcPlan, &mut polar::decode::SclWorkspace<L>, &mut [u8]) -> core::result::Result<polar::decode::Outcome<polar::decode::Report>, polar::error::Error>
+pub fn polar::decode::SclDecoder<'c, C>::decode_into<L: softmetric::llr::repr::Llr>(&self, &[L], &mut polar::decode::SclWorkspace<L>, &mut [u8]) -> core::result::Result<polar::decode::Outcome<polar::decode::Report>, polar::error::Error>
+pub const fn polar::decode::SclDecoder<'c, C>::list_size(&self) -> usize
+pub fn polar::decode::SclDecoder<'c, C>::new(&'c C, usize, sc_engine::types::Rule, sc_engine::types::Traversal) -> core::result::Result<Self, polar::error::Error>
+pub const fn polar::decode::SclDecoder<'c, C>::rule(&self) -> sc_engine::types::Rule
+pub const fn polar::decode::SclDecoder<'c, C>::traversal(&self) -> sc_engine::types::Traversal
+pub fn polar::decode::SclDecoder<'c, C>::workspace<L: softmetric::llr::repr::Llr>(&self) -> core::result::Result<polar::decode::SclWorkspace<L>, polar::error::Error>
+impl<C: polar::code::PolarPresentation + core::cmp::Eq> core::cmp::Eq for polar::decode::SclDecoder<'_, C>
+impl<C: polar::code::PolarPresentation + core::cmp::PartialEq> core::cmp::PartialEq for polar::decode::SclDecoder<'_, C>
+pub fn polar::decode::SclDecoder<'_, C>::eq(&self, &Self) -> bool
+impl<C: polar::code::PolarPresentation> core::clone::Clone for polar::decode::SclDecoder<'_, C>
+pub fn polar::decode::SclDecoder<'_, C>::clone(&self) -> Self
+impl<C: polar::code::PolarPresentation> core::fmt::Debug for polar::decode::SclDecoder<'_, C>
+pub fn polar::decode::SclDecoder<'_, C>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<C: polar::code::PolarPresentation> core::marker::Copy for polar::decode::SclDecoder<'_, C>
+impl<'c, C> core::marker::Freeze for polar::decode::SclDecoder<'c, C> where &'c C: core::marker::Freeze
+impl<'c, C> core::marker::Send for polar::decode::SclDecoder<'c, C> where &'c C: core::marker::Send
+impl<'c, C> core::marker::Sync for polar::decode::SclDecoder<'c, C> where &'c C: core::marker::Sync
+impl<'c, C> core::marker::Unpin for polar::decode::SclDecoder<'c, C> where &'c C: core::marker::Unpin
+impl<'c, C> core::marker::UnsafeUnpin for polar::decode::SclDecoder<'c, C> where &'c C: core::marker::UnsafeUnpin
+impl<'c, C> core::panic::unwind_safe::RefUnwindSafe for polar::decode::SclDecoder<'c, C> where &'c C: core::panic::unwind_safe::RefUnwindSafe
+impl<'c, C> core::panic::unwind_safe::UnwindSafe for polar::decode::SclDecoder<'c, C> where &'c C: core::panic::unwind_safe::UnwindSafe
+pub struct polar::decode::SclWorkspace<L: softmetric::llr::repr::Llr>
+impl<L: softmetric::llr::repr::Llr> polar::decode::SclWorkspace<L>
+pub fn polar::decode::SclWorkspace<L>::candidate_count(&self) -> usize
+pub fn polar::decode::SclWorkspace<L>::candidates(&self) -> sc_engine::scl::candidate::Candidates<'_>
+pub const fn polar::decode::SclWorkspace<L>::is_empty(&self) -> bool
+pub const fn polar::decode::SclWorkspace<L>::len(&self) -> usize
+pub const fn polar::decode::SclWorkspace<L>::list_size(&self) -> usize
+pub fn polar::decode::SclWorkspace<L>::reset(&mut self)
+pub fn polar::decode::SclWorkspace<L>::u_hat(&self) -> core::option::Option<&[u8]>
+impl<L: softmetric::llr::repr::Llr> core::fmt::Debug for polar::decode::SclWorkspace<L>
+pub fn polar::decode::SclWorkspace<L>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<L> core::marker::Freeze for polar::decode::SclWorkspace<L> where sc_engine::scl::workspace::SclWorkspace<L>: core::marker::Freeze
+impl<L> core::marker::Send for polar::decode::SclWorkspace<L> where sc_engine::scl::workspace::SclWorkspace<L>: core::marker::Send
+impl<L> core::marker::Sync for polar::decode::SclWorkspace<L> where sc_engine::scl::workspace::SclWorkspace<L>: core::marker::Sync
+impl<L> core::marker::Unpin for polar::decode::SclWorkspace<L> where sc_engine::scl::workspace::SclWorkspace<L>: core::marker::Unpin
+impl<L> core::marker::UnsafeUnpin for polar::decode::SclWorkspace<L> where sc_engine::scl::workspace::SclWorkspace<L>: core::marker::UnsafeUnpin
+impl<L> core::panic::unwind_safe::RefUnwindSafe for polar::decode::SclWorkspace<L> where sc_engine::scl::workspace::SclWorkspace<L>: core::panic::unwind_safe::RefUnwindSafe
+impl<L> core::panic::unwind_safe::UnwindSafe for polar::decode::SclWorkspace<L> where sc_engine::scl::workspace::SclWorkspace<L>: core::panic::unwind_safe::UnwindSafe
+pub fn polar::decode::decode_sc_batch_into<L: softmetric::llr::repr::Llr, C: polar::code::PolarPresentation>(&polar::decode::ScDecoder<'_, C>, &[L], &mut polar::decode::BatchScWorkspaces<L>, &mut [u8], &mut [core::result::Result<polar::decode::Outcome<polar::decode::Report>, polar::error::Error>])
+pub fn polar::decode::decode_sc_batch_par_into<L: softmetric::llr::repr::Llr + core::marker::Send + core::marker::Sync, C: polar::code::PolarPresentation + core::marker::Sync>(&polar::decode::ScDecoder<'_, C>, &[L], &mut polar::decode::BatchScWorkspaces<L>, &mut [u8], &mut [core::result::Result<polar::decode::Outcome<polar::decode::Report>, polar::error::Error>])
+pub fn polar::decode::decode_scl_batch_into<L: softmetric::llr::repr::Llr, C: polar::code::PolarPresentation>(&polar::decode::SclDecoder<'_, C>, &[L], core::option::Option<&polar::crc::CrcPlan>, &mut polar::decode::BatchSclWorkspaces<L>, &mut [u8], &mut [core::result::Result<polar::decode::Outcome<polar::decode::Report>, polar::error::Error>])
+pub fn polar::decode::decode_scl_batch_par_into<L: softmetric::llr::repr::Llr + core::marker::Send + core::marker::Sync, C: polar::code::PolarPresentation + core::marker::Sync>(&polar::decode::SclDecoder<'_, C>, &[L], core::option::Option<&polar::crc::CrcPlan>, &mut polar::decode::BatchSclWorkspaces<L>, &mut [u8], &mut [core::result::Result<polar::decode::Outcome<polar::decode::Report>, polar::error::Error>])
+pub mod polar::encode
+pub struct polar::encode::EncodeWorkspace
+impl polar::encode::EncodeWorkspace
+pub fn polar::encode::EncodeWorkspace::is_empty(&self) -> bool
+pub fn polar::encode::EncodeWorkspace::len(&self) -> usize
+pub fn polar::encode::EncodeWorkspace::reset(&mut self)
+impl core::clone::Clone for polar::encode::EncodeWorkspace
+pub fn polar::encode::EncodeWorkspace::clone(&self) -> Self
+impl core::cmp::Eq for polar::encode::EncodeWorkspace
+impl core::cmp::PartialEq for polar::encode::EncodeWorkspace
+pub fn polar::encode::EncodeWorkspace::eq(&self, &Self) -> bool
+impl core::fmt::Debug for polar::encode::EncodeWorkspace
+pub fn polar::encode::EncodeWorkspace::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for polar::encode::EncodeWorkspace
+impl core::marker::Freeze for polar::encode::EncodeWorkspace
+impl core::marker::Send for polar::encode::EncodeWorkspace
+impl core::marker::Sync for polar::encode::EncodeWorkspace
+impl core::marker::Unpin for polar::encode::EncodeWorkspace
+impl core::marker::UnsafeUnpin for polar::encode::EncodeWorkspace
+impl core::panic::unwind_safe::RefUnwindSafe for polar::encode::EncodeWorkspace
+impl core::panic::unwind_safe::UnwindSafe for polar::encode::EncodeWorkspace
+pub struct polar::encode::Encoder<'c, C: polar::code::PolarPresentation>
+impl<'c, C: polar::code::PolarPresentation> polar::encode::Encoder<'c, C>
+pub const fn polar::encode::Encoder<'c, C>::code(&self) -> &'c C
+pub fn polar::encode::Encoder<'c, C>::encode_bits_into(&self, &[u8], &mut [u8], &mut polar::encode::EncodeWorkspace) -> core::result::Result<(), polar::error::Error>
+pub fn polar::encode::Encoder<'c, C>::encode_into(&self, &[fgf::field::Elem<linear_code::code::Gf1>], &mut [fgf::field::Elem<linear_code::code::Gf1>], &mut polar::encode::EncodeWorkspace) -> core::result::Result<(), polar::error::Error>
+pub fn polar::encode::Encoder<'c, C>::encode_u_into(&self, &[u8], &mut [u8]) -> core::result::Result<(), polar::error::Error>
+pub fn polar::encode::Encoder<'c, C>::extract_info_bits_into(&self, &[u8], &mut [u8], &mut polar::encode::EncodeWorkspace) -> core::result::Result<(), polar::error::Error>
+pub const fn polar::encode::Encoder<'c, C>::new(&'c C) -> Self
+pub fn polar::encode::Encoder<'c, C>::workspace(&self) -> core::result::Result<polar::encode::EncodeWorkspace, polar::error::Error>
+impl linear_code::code::Encoder for polar::encode::Encoder<'_, polar::code::PolarCode>
+pub type polar::encode::Encoder<'_, polar::code::PolarCode>::Code = polar::code::PolarCode
+pub type polar::encode::Encoder<'_, polar::code::PolarCode>::Error = polar::error::Error
+pub type polar::encode::Encoder<'_, polar::code::PolarCode>::Workspace = polar::encode::EncodeWorkspace
+pub fn polar::encode::Encoder<'_, polar::code::PolarCode>::code(&self) -> &Self::Code
+pub fn polar::encode::Encoder<'_, polar::code::PolarCode>::encode_into(&self, &[linear_code::code::Symbol<Self::Code>], &mut [linear_code::code::Symbol<Self::Code>], &mut Self::Workspace) -> core::result::Result<(), Self::Error>
+pub fn polar::encode::Encoder<'_, polar::code::PolarCode>::encoder_workspace(&self) -> core::result::Result<Self::Workspace, Self::Error>
+impl<C: polar::code::PolarPresentation + core::cmp::Eq> core::cmp::Eq for polar::encode::Encoder<'_, C>
+impl<C: polar::code::PolarPresentation + core::cmp::PartialEq> core::cmp::PartialEq for polar::encode::Encoder<'_, C>
+pub fn polar::encode::Encoder<'_, C>::eq(&self, &Self) -> bool
+impl<C: polar::code::PolarPresentation> core::clone::Clone for polar::encode::Encoder<'_, C>
+pub fn polar::encode::Encoder<'_, C>::clone(&self) -> Self
+impl<C: polar::code::PolarPresentation> core::fmt::Debug for polar::encode::Encoder<'_, C>
+pub fn polar::encode::Encoder<'_, C>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<C: polar::code::PolarPresentation> core::marker::Copy for polar::encode::Encoder<'_, C>
+impl<'c, C> core::marker::Freeze for polar::encode::Encoder<'c, C> where &'c C: core::marker::Freeze
+impl<'c, C> core::marker::Send for polar::encode::Encoder<'c, C> where &'c C: core::marker::Send
+impl<'c, C> core::marker::Sync for polar::encode::Encoder<'c, C> where &'c C: core::marker::Sync
+impl<'c, C> core::marker::Unpin for polar::encode::Encoder<'c, C> where &'c C: core::marker::Unpin
+impl<'c, C> core::marker::UnsafeUnpin for polar::encode::Encoder<'c, C> where &'c C: core::marker::UnsafeUnpin
+impl<'c, C> core::panic::unwind_safe::RefUnwindSafe for polar::encode::Encoder<'c, C> where &'c C: core::panic::unwind_safe::RefUnwindSafe
+impl<'c, C> core::panic::unwind_safe::UnwindSafe for polar::encode::Encoder<'c, C> where &'c C: core::panic::unwind_safe::UnwindSafe
+pub struct polar::encode::SystematicEncoder<'c, C: polar::code::PolarPresentation>
+impl<'c, C: polar::code::PolarPresentation> polar::encode::SystematicEncoder<'c, C>
+pub const fn polar::encode::SystematicEncoder<'c, C>::code(&self) -> &'c C
+pub fn polar::encode::SystematicEncoder<'c, C>::encode_bits_into(&self, &[u8], &mut [u8], &mut polar::encode::EncodeWorkspace) -> core::result::Result<(), polar::error::Error>
+pub fn polar::encode::SystematicEncoder<'c, C>::encode_into(&self, &[fgf::field::Elem<linear_code::code::Gf1>], &mut [fgf::field::Elem<linear_code::code::Gf1>], &mut polar::encode::EncodeWorkspace) -> core::result::Result<(), polar::error::Error>
+pub fn polar::encode::SystematicEncoder<'c, C>::extract_info_bits_into(&self, &[u8], &mut [u8]) -> core::result::Result<(), polar::error::Error>
+pub fn polar::encode::SystematicEncoder<'c, C>::new(&'c C) -> core::result::Result<Self, polar::error::Error>
+pub fn polar::encode::SystematicEncoder<'c, C>::workspace(&self) -> core::result::Result<polar::encode::EncodeWorkspace, polar::error::Error>
+impl linear_code::code::Encoder for polar::encode::SystematicEncoder<'_, polar::code::PolarCode>
+pub type polar::encode::SystematicEncoder<'_, polar::code::PolarCode>::Code = polar::code::PolarCode
+pub type polar::encode::SystematicEncoder<'_, polar::code::PolarCode>::Error = polar::error::Error
+pub type polar::encode::SystematicEncoder<'_, polar::code::PolarCode>::Workspace = polar::encode::EncodeWorkspace
+pub fn polar::encode::SystematicEncoder<'_, polar::code::PolarCode>::code(&self) -> &Self::Code
+pub fn polar::encode::SystematicEncoder<'_, polar::code::PolarCode>::encode_into(&self, &[linear_code::code::Symbol<Self::Code>], &mut [linear_code::code::Symbol<Self::Code>], &mut Self::Workspace) -> core::result::Result<(), Self::Error>
+pub fn polar::encode::SystematicEncoder<'_, polar::code::PolarCode>::encoder_workspace(&self) -> core::result::Result<Self::Workspace, Self::Error>
+impl<C: polar::code::PolarPresentation + core::cmp::Eq> core::cmp::Eq for polar::encode::SystematicEncoder<'_, C>
+impl<C: polar::code::PolarPresentation + core::cmp::PartialEq> core::cmp::PartialEq for polar::encode::SystematicEncoder<'_, C>
+pub fn polar::encode::SystematicEncoder<'_, C>::eq(&self, &Self) -> bool
+impl<C: polar::code::PolarPresentation> core::clone::Clone for polar::encode::SystematicEncoder<'_, C>
+pub fn polar::encode::SystematicEncoder<'_, C>::clone(&self) -> Self
+impl<C: polar::code::PolarPresentation> core::fmt::Debug for polar::encode::SystematicEncoder<'_, C>
+pub fn polar::encode::SystematicEncoder<'_, C>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<C: polar::code::PolarPresentation> core::marker::Copy for polar::encode::SystematicEncoder<'_, C>
+impl<'c, C> core::marker::Freeze for polar::encode::SystematicEncoder<'c, C> where &'c C: core::marker::Freeze
+impl<'c, C> core::marker::Send for polar::encode::SystematicEncoder<'c, C> where &'c C: core::marker::Send
+impl<'c, C> core::marker::Sync for polar::encode::SystematicEncoder<'c, C> where &'c C: core::marker::Sync
+impl<'c, C> core::marker::Unpin for polar::encode::SystematicEncoder<'c, C> where &'c C: core::marker::Unpin
+impl<'c, C> core::marker::UnsafeUnpin for polar::encode::SystematicEncoder<'c, C> where &'c C: core::marker::UnsafeUnpin
+impl<'c, C> core::panic::unwind_safe::RefUnwindSafe for polar::encode::SystematicEncoder<'c, C> where &'c C: core::panic::unwind_safe::RefUnwindSafe
+impl<'c, C> core::panic::unwind_safe::UnwindSafe for polar::encode::SystematicEncoder<'c, C> where &'c C: core::panic::unwind_safe::UnwindSafe
+pub fn polar::encode::extract_info_bits_into<C: polar::code::PolarPresentation>(&C, &[u8], &mut [u8], &mut polar::encode::EncodeWorkspace) -> core::result::Result<(), polar::error::Error>
+pub mod polar::error
+#[non_exhaustive] pub enum polar::error::Error
+pub polar::error::Error::ContradictoryEvidence
+pub polar::error::Error::ContradictoryEvidence::coordinate: usize
+pub polar::error::Error::DependencyLimit
+pub polar::error::Error::DependencyLimit::limit: usize
+pub polar::error::Error::DependencyLimit::required: usize
+pub polar::error::Error::DuplicateIndex
+pub polar::error::Error::DuplicateIndex::index: usize
+pub polar::error::Error::Engine(sc_engine::error::Error)
+pub polar::error::Error::EvidenceCapacity
+pub polar::error::Error::FillerMismatch
+pub polar::error::Error::FillerMismatch::coordinate: usize
+pub polar::error::Error::GeometryOverflow
+pub polar::error::Error::GeometryOverflow::count: usize
+pub polar::error::Error::GeometryOverflow::factor: usize
+pub polar::error::Error::IncompatibleRound
+pub polar::error::Error::IncompatibleShortening
+pub polar::error::Error::IncompatibleShortening::coordinate: usize
+pub polar::error::Error::InsufficientPositions
+pub polar::error::Error::InsufficientPositions::available: usize
+pub polar::error::Error::InsufficientPositions::required: usize
+pub polar::error::Error::InvalidBit
+pub polar::error::Error::InvalidBit::index: usize
+pub polar::error::Error::InvalidBit::value: u8
+pub polar::error::Error::InvalidCrc
+pub polar::error::Error::InvalidCrc::degree: usize
+pub polar::error::Error::InvalidDimension
+pub polar::error::Error::InvalidDimension::dimension: usize
+pub polar::error::Error::InvalidDimension::length: usize
+pub polar::error::Error::InvalidPrecoder
+pub polar::error::Error::InvalidPrecoder::index: usize
+pub polar::error::Error::InvalidProfile
+pub polar::error::Error::InvalidProfile::e: usize
+pub polar::error::Error::InvalidProfile::k: usize
+pub polar::error::Error::InvalidRanking
+pub polar::error::Error::InvalidRanking::index: usize
+pub polar::error::Error::InvalidRanking::position: usize
+pub polar::error::Error::InvalidReliability
+pub polar::error::Error::InvalidReliability::index: usize
+pub polar::error::Error::NonCausalParity
+pub polar::error::Error::NonCausalParity::dependency: usize
+pub polar::error::Error::NonCausalParity::target: usize
+pub polar::error::Error::NonLinearConstraint
+pub polar::error::Error::NonLinearConstraint::index: usize
+pub polar::error::Error::RateMatch(ratematch::error::RateMatchError)
+pub polar::error::Error::ReserveFailed
+pub polar::error::Error::ReserveFailed::bytes: usize
+impl core::clone::Clone for polar::error::Error
+pub fn polar::error::Error::clone(&self) -> Self
+impl core::cmp::Eq for polar::error::Error
+impl core::cmp::PartialEq for polar::error::Error
+pub fn polar::error::Error::eq(&self, &Self) -> bool
+impl core::convert::From<ratematch::error::RateMatchError> for polar::error::Error
+pub fn polar::error::Error::from(ratematch::error::RateMatchError) -> Self
+impl core::convert::From<sc_engine::error::Error> for polar::error::Error
+pub fn polar::error::Error::from(sc_engine::error::Error) -> Self
+impl core::error::Error for polar::error::Error
+pub fn polar::error::Error::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Debug for polar::error::Error
+pub fn polar::error::Error::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for polar::error::Error
+pub fn polar::error::Error::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for polar::error::Error
+impl core::marker::Freeze for polar::error::Error
+impl core::marker::Send for polar::error::Error
+impl core::marker::Sync for polar::error::Error
+impl core::marker::Unpin for polar::error::Error
+impl core::marker::UnsafeUnpin for polar::error::Error
+impl core::panic::unwind_safe::RefUnwindSafe for polar::error::Error
+impl core::panic::unwind_safe::UnwindSafe for polar::error::Error
+pub mod polar::nr
+pub enum polar::nr::Profile
+pub polar::nr::Profile::Downlink
+pub polar::nr::Profile::Uplink
+impl core::clone::Clone for polar::nr::Profile
+pub fn polar::nr::Profile::clone(&self) -> Self
+impl core::cmp::Eq for polar::nr::Profile
+impl core::cmp::PartialEq for polar::nr::Profile
+pub fn polar::nr::Profile::eq(&self, &Self) -> bool
+impl core::fmt::Debug for polar::nr::Profile
+pub fn polar::nr::Profile::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for polar::nr::Profile
+impl core::marker::StructuralPartialEq for polar::nr::Profile
+impl core::marker::Freeze for polar::nr::Profile
+impl core::marker::Send for polar::nr::Profile
+impl core::marker::Sync for polar::nr::Profile
+impl core::marker::Unpin for polar::nr::Profile
+impl core::marker::UnsafeUnpin for polar::nr::Profile
+impl core::panic::unwind_safe::RefUnwindSafe for polar::nr::Profile
+impl core::panic::unwind_safe::UnwindSafe for polar::nr::Profile
+#[non_exhaustive] pub enum polar::nr::RateMode
+pub polar::nr::RateMode::Puncturing
+pub polar::nr::RateMode::Repetition
+pub polar::nr::RateMode::Shortening
+impl core::clone::Clone for polar::nr::RateMode
+pub fn polar::nr::RateMode::clone(&self) -> Self
+impl core::cmp::Eq for polar::nr::RateMode
+impl core::cmp::PartialEq for polar::nr::RateMode
+pub fn polar::nr::RateMode::eq(&self, &Self) -> bool
+impl core::fmt::Debug for polar::nr::RateMode
+pub fn polar::nr::RateMode::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for polar::nr::RateMode
+impl core::marker::StructuralPartialEq for polar::nr::RateMode
+impl core::marker::Freeze for polar::nr::RateMode
+impl core::marker::Send for polar::nr::RateMode
+impl core::marker::Sync for polar::nr::RateMode
+impl core::marker::Unpin for polar::nr::RateMode
+impl core::marker::UnsafeUnpin for polar::nr::RateMode
+impl core::panic::unwind_safe::RefUnwindSafe for polar::nr::RateMode
+impl core::panic::unwind_safe::UnwindSafe for polar::nr::RateMode
+pub struct polar::nr::NrPlan
+impl polar::nr::NrPlan
+pub const fn polar::nr::NrPlan::code(&self) -> &polar::code::PolarCode
+pub const fn polar::nr::NrPlan::crc_plan(&self) -> &polar::crc::CrcPlan
+pub fn polar::nr::NrPlan::dci(usize, usize, u16) -> core::result::Result<Self, polar::error::Error>
+pub fn polar::nr::NrPlan::downlink(usize, usize) -> core::result::Result<Self, polar::error::Error>
+pub fn polar::nr::NrPlan::encode_bits_into(&self, &[u8], &mut [u8], &mut polar::crc::CrcWorkspace, &mut polar::encode::EncodeWorkspace, &mut [u8], &mut [u8]) -> core::result::Result<(), polar::error::Error>
+pub const fn polar::nr::NrPlan::encoder(&self) -> polar::encode::Encoder<'_, polar::code::PolarCode>
+pub fn polar::nr::NrPlan::info_coords(&self) -> &[u32]
+pub fn polar::nr::NrPlan::new(polar::nr::Parameters) -> core::result::Result<Self, polar::error::Error>
+pub const fn polar::nr::NrPlan::parameters(&self) -> &polar::nr::Parameters
+pub fn polar::nr::NrPlan::pc_coords(&self) -> &[u32]
+pub fn polar::nr::NrPlan::pre_frozen(&self) -> &[bool]
+pub const fn polar::nr::NrPlan::rate_plan(&self) -> &polar::rate::RatePlan
+pub fn polar::nr::NrPlan::uplink(usize, usize) -> core::result::Result<Self, polar::error::Error>
+impl core::cmp::Eq for polar::nr::NrPlan
+impl core::cmp::PartialEq for polar::nr::NrPlan
+pub fn polar::nr::NrPlan::eq(&self, &Self) -> bool
+impl core::fmt::Debug for polar::nr::NrPlan
+pub fn polar::nr::NrPlan::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for polar::nr::NrPlan
+impl core::marker::Freeze for polar::nr::NrPlan
+impl core::marker::Send for polar::nr::NrPlan
+impl core::marker::Sync for polar::nr::NrPlan
+impl core::marker::Unpin for polar::nr::NrPlan
+impl core::marker::UnsafeUnpin for polar::nr::NrPlan
+impl core::panic::unwind_safe::RefUnwindSafe for polar::nr::NrPlan
+impl core::panic::unwind_safe::UnwindSafe for polar::nr::NrPlan
+pub struct polar::nr::Parameters
+impl polar::nr::Parameters
+pub const fn polar::nr::Parameters::coded_len(&self) -> usize
+pub const fn polar::nr::Parameters::crc(&self) -> polar::crc::Crc
+pub fn polar::nr::Parameters::dci(usize, usize, u16) -> core::result::Result<Self, polar::error::Error>
+pub fn polar::nr::Parameters::downlink(usize, usize) -> core::result::Result<Self, polar::error::Error>
+pub const fn polar::nr::Parameters::is_dci(&self) -> bool
+pub const fn polar::nr::Parameters::mother_len(&self) -> usize
+pub const fn polar::nr::Parameters::payload_len(&self) -> usize
+pub const fn polar::nr::Parameters::pc_count(&self) -> usize
+pub const fn polar::nr::Parameters::pc_wm_count(&self) -> usize
+pub const fn polar::nr::Parameters::profile(&self) -> polar::nr::Profile
+pub const fn polar::nr::Parameters::rate_mode(&self) -> polar::nr::RateMode
+pub const fn polar::nr::Parameters::rnti(&self) -> core::option::Option<u16>
+pub const fn polar::nr::Parameters::tx_len(&self) -> usize
+pub fn polar::nr::Parameters::uplink(usize, usize) -> core::result::Result<Self, polar::error::Error>
+pub const fn polar::nr::Parameters::uses_input_interleaver(&self) -> bool
+pub const fn polar::nr::Parameters::uses_triangular_interleaver(&self) -> bool
+impl core::clone::Clone for polar::nr::Parameters
+pub fn polar::nr::Parameters::clone(&self) -> Self
+impl core::cmp::Eq for polar::nr::Parameters
+impl core::cmp::PartialEq for polar::nr::Parameters
+pub fn polar::nr::Parameters::eq(&self, &Self) -> bool
+impl core::fmt::Debug for polar::nr::Parameters
+pub fn polar::nr::Parameters::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for polar::nr::Parameters
+impl core::marker::StructuralPartialEq for polar::nr::Parameters
+impl core::marker::Freeze for polar::nr::Parameters
+impl core::marker::Send for polar::nr::Parameters
+impl core::marker::Sync for polar::nr::Parameters
+impl core::marker::Unpin for polar::nr::Parameters
+impl core::marker::UnsafeUnpin for polar::nr::Parameters
+impl core::panic::unwind_safe::RefUnwindSafe for polar::nr::Parameters
+impl core::panic::unwind_safe::UnwindSafe for polar::nr::Parameters
+pub const polar::nr::PI_IL_MAX: [u8; 164]
+pub const polar::nr::Q_1024: [u16; 1024]
+pub const polar::nr::SUBBLOCK_P: [u32; 32]
+pub fn polar::nr::mother_length(polar::nr::Profile, usize, usize) -> core::result::Result<usize, polar::error::Error>
+pub fn polar::nr::rate_mode(usize, usize, usize) -> core::result::Result<polar::nr::RateMode, polar::error::Error>
+pub mod polar::precode
+pub struct polar::precode::Pac
+impl polar::precode::Pac
+pub fn polar::precode::Pac::convolve_into(&self, &[u8], &mut [u8])
+pub fn polar::precode::Pac::count_affine_dependencies(&self, &polar::construction::FrozenSet) -> core::result::Result<usize, polar::error::Error>
+pub fn polar::precode::Pac::degree(&self) -> usize
+pub fn polar::precode::Pac::expand_constraints(&self, &polar::construction::FrozenSet, usize) -> core::result::Result<alloc::vec::Vec<polar::code::Constraint>, polar::error::Error>
+pub fn polar::precode::Pac::inverse_taps(&self, usize) -> core::result::Result<alloc::vec::Vec<u8>, polar::error::Error>
+pub fn polar::precode::Pac::new(&[u8]) -> core::result::Result<Self, polar::error::Error>
+pub fn polar::precode::Pac::recover_v_into(&self, &[u8], &mut [u8])
+pub fn polar::precode::Pac::taps(&self) -> &[u8]
+impl core::clone::Clone for polar::precode::Pac
+pub fn polar::precode::Pac::clone(&self) -> Self
+impl core::cmp::Eq for polar::precode::Pac
+impl core::cmp::PartialEq for polar::precode::Pac
+pub fn polar::precode::Pac::eq(&self, &Self) -> bool
+impl core::fmt::Debug for polar::precode::Pac
+pub fn polar::precode::Pac::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for polar::precode::Pac
+impl core::marker::Freeze for polar::precode::Pac
+impl core::marker::Send for polar::precode::Pac
+impl core::marker::Sync for polar::precode::Pac
+impl core::marker::Unpin for polar::precode::Pac
+impl core::marker::UnsafeUnpin for polar::precode::Pac
+impl core::panic::unwind_safe::RefUnwindSafe for polar::precode::Pac
+impl core::panic::unwind_safe::UnwindSafe for polar::precode::Pac
+pub struct polar::precode::ParityChecks
+impl polar::precode::ParityChecks
+pub fn polar::precode::ParityChecks::check_coords(&self) -> &[u32]
+pub fn polar::precode::ParityChecks::constraints(&self) -> &[polar::code::Constraint]
+pub fn polar::precode::ParityChecks::from_constraints(usize, &[polar::code::Constraint]) -> core::result::Result<Self, polar::error::Error>
+pub fn polar::precode::ParityChecks::length(&self) -> usize
+pub fn polar::precode::ParityChecks::new_cyclic_5(usize, &[usize], &[usize]) -> core::result::Result<Self, polar::error::Error>
+impl core::clone::Clone for polar::precode::ParityChecks
+pub fn polar::precode::ParityChecks::clone(&self) -> Self
+impl core::cmp::Eq for polar::precode::ParityChecks
+impl core::cmp::PartialEq for polar::precode::ParityChecks
+pub fn polar::precode::ParityChecks::eq(&self, &Self) -> bool
+impl core::fmt::Debug for polar::precode::ParityChecks
+pub fn polar::precode::ParityChecks::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for polar::precode::ParityChecks
+impl core::marker::Freeze for polar::precode::ParityChecks
+impl core::marker::Send for polar::precode::ParityChecks
+impl core::marker::Sync for polar::precode::ParityChecks
+impl core::marker::Unpin for polar::precode::ParityChecks
+impl core::marker::UnsafeUnpin for polar::precode::ParityChecks
+impl core::panic::unwind_safe::RefUnwindSafe for polar::precode::ParityChecks
+impl core::panic::unwind_safe::UnwindSafe for polar::precode::ParityChecks
+pub const polar::precode::DEFAULT_DEPENDENCY_LIMIT: usize
+pub mod polar::rate
+pub struct polar::rate::Harq<L: softmetric::llr::repr::Llr>
+impl<L: softmetric::llr::repr::Llr> polar::rate::Harq<L>
+pub fn polar::rate::Harq<L>::channel(&self) -> &[L]
+pub const fn polar::rate::Harq<L>::code_fingerprint(&self) -> u64
+pub fn polar::rate::Harq<L>::combine(&mut self, &polar::rate::RatePlan, &[L]) -> core::result::Result<(), polar::error::Error>
+pub fn polar::rate::Harq<L>::new(&polar::rate::RatePlan) -> core::result::Result<Self, polar::error::Error>
+pub fn polar::rate::Harq<L>::observation_count(&self, usize) -> u32
+pub fn polar::rate::Harq<L>::reset(&mut self)
+pub const fn polar::rate::Harq<L>::rounds(&self) -> u32
+pub const fn polar::rate::Harq<L>::shortening(&self) -> &ratematch::schedule::shortening::Shortening
+impl<L: core::cmp::PartialEq + softmetric::llr::repr::Llr> core::cmp::PartialEq for polar::rate::Harq<L>
+pub fn polar::rate::Harq<L>::eq(&self, &Self) -> bool
+impl<L: core::cmp::PartialEq + softmetric::llr::repr::Llr> core::marker::StructuralPartialEq for polar::rate::Harq<L>
+impl<L: core::fmt::Debug + softmetric::llr::repr::Llr> core::fmt::Debug for polar::rate::Harq<L>
+pub fn polar::rate::Harq<L>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl<L> core::marker::Freeze for polar::rate::Harq<L> where alloc::boxed::Box<[softmetric::llr::evidence::Evidence<L>]>: core::marker::Freeze, alloc::boxed::Box<[L]>: core::marker::Freeze
+impl<L> core::marker::Send for polar::rate::Harq<L> where alloc::boxed::Box<[softmetric::llr::evidence::Evidence<L>]>: core::marker::Send, alloc::boxed::Box<[L]>: core::marker::Send
+impl<L> core::marker::Sync for polar::rate::Harq<L> where alloc::boxed::Box<[softmetric::llr::evidence::Evidence<L>]>: core::marker::Sync, alloc::boxed::Box<[L]>: core::marker::Sync
+impl<L> core::marker::Unpin for polar::rate::Harq<L> where alloc::boxed::Box<[softmetric::llr::evidence::Evidence<L>]>: core::marker::Unpin, alloc::boxed::Box<[L]>: core::marker::Unpin
+impl<L> core::marker::UnsafeUnpin for polar::rate::Harq<L> where alloc::boxed::Box<[softmetric::llr::evidence::Evidence<L>]>: core::marker::UnsafeUnpin, alloc::boxed::Box<[L]>: core::marker::UnsafeUnpin
+impl<L> core::panic::unwind_safe::RefUnwindSafe for polar::rate::Harq<L> where alloc::boxed::Box<[softmetric::llr::evidence::Evidence<L>]>: core::panic::unwind_safe::RefUnwindSafe, alloc::boxed::Box<[L]>: core::panic::unwind_safe::RefUnwindSafe
+impl<L> core::panic::unwind_safe::UnwindSafe for polar::rate::Harq<L> where alloc::boxed::Box<[softmetric::llr::evidence::Evidence<L>]>: core::panic::unwind_safe::UnwindSafe, alloc::boxed::Box<[L]>: core::panic::unwind_safe::UnwindSafe
+pub struct polar::rate::RatePlan
+impl polar::rate::RatePlan
+pub fn polar::rate::RatePlan::bound(&self) -> ratematch::schedule::shortening::BoundSchedule<'_>
+pub const fn polar::rate::RatePlan::code_fingerprint(&self) -> u64
+pub fn polar::rate::RatePlan::code_len(&self) -> usize
+pub fn polar::rate::RatePlan::from_static_mask(&[bool], ratematch::schedule::map::Schedule, ratematch::schedule::shortening::Shortening) -> core::result::Result<Self, polar::error::Error>
+pub fn polar::rate::RatePlan::new(&polar::code::PolarCode, ratematch::schedule::map::Schedule, ratematch::schedule::shortening::Shortening) -> core::result::Result<Self, polar::error::Error>
+pub fn polar::rate::RatePlan::new_affine(&polar::code::AffineCode, ratematch::schedule::map::Schedule, ratematch::schedule::shortening::Shortening) -> core::result::Result<Self, polar::error::Error>
+pub fn polar::rate::RatePlan::punctured_count(&self) -> usize
+pub const fn polar::rate::RatePlan::schedule(&self) -> &ratematch::schedule::map::Schedule
+pub fn polar::rate::RatePlan::shortened_count(&self) -> usize
+pub const fn polar::rate::RatePlan::shortening(&self) -> &ratematch::schedule::shortening::Shortening
+pub fn polar::rate::RatePlan::tx_len(&self) -> usize
+pub fn polar::rate::RatePlan::unshortened(ratematch::schedule::map::Schedule) -> core::result::Result<Self, polar::error::Error>
+impl core::cmp::Eq for polar::rate::RatePlan
+impl core::cmp::PartialEq for polar::rate::RatePlan
+pub fn polar::rate::RatePlan::eq(&self, &Self) -> bool
+impl core::fmt::Debug for polar::rate::RatePlan
+pub fn polar::rate::RatePlan::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for polar::rate::RatePlan
+impl core::marker::Freeze for polar::rate::RatePlan
+impl core::marker::Send for polar::rate::RatePlan
+impl core::marker::Sync for polar::rate::RatePlan
+impl core::marker::Unpin for polar::rate::RatePlan
+impl core::marker::UnsafeUnpin for polar::rate::RatePlan
+impl core::panic::unwind_safe::RefUnwindSafe for polar::rate::RatePlan
+impl core::panic::unwind_safe::UnwindSafe for polar::rate::RatePlan
+pub const polar::rate::MAX_EVIDENCE_OBS: u32
+pub fn polar::rate::dematch_into<L: softmetric::llr::repr::Llr>(&polar::rate::RatePlan, &[L], &mut [L]) -> core::result::Result<(), polar::error::Error>
+pub fn polar::rate::transmit_bits_into(&polar::rate::RatePlan, &[u8], &mut [u8]) -> core::result::Result<(), polar::error::Error>
+pub fn polar::rate::transmit_word_into(&polar::rate::RatePlan, &[fgf::field::Elem<linear_code::code::Gf1>], &mut [fgf::field::Elem<linear_code::code::Gf1>]) -> core::result::Result<(), polar::error::Error>

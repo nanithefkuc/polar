@@ -24,12 +24,12 @@ Every stable item has one canonical export path; no duplicate root re-exports:
 | Module | Canonical Owned Surface |
 | --- | --- |
 | `polar::error` | `Error` (`#[non_exhaustive]`) |
-| `polar::code` | `PolarCode`, `AffineCode`, `Constraint`, `CheckWorkspace`, `bits_to_word_into`, `word_to_bits_into` |
+| `polar::code` | `PolarCode`, `AffineCode`, `Constraint`, `CheckWorkspace`, sealed `PolarPresentation`, `bits_to_word_into`, `word_to_bits_into` |
 | `polar::construction` | `ReliabilityOrder`, `FrozenSet`, `bec_log_odds`, `polarization_weight`, `polarization_weight_with_beta`, `gaussian_approximation`, `reed_muller`, `rm_polar`, `from_information_set`, `from_frozen_mask` |
 | `polar::precode` | `Pac`, `ParityChecks`, `DEFAULT_DEPENDENCY_LIMIT` |
 | `polar::crc` | `Crc`, `CrcPlan`, `CrcWorkspace`, `InputInterleaver`, `CrcPolicy` |
-| `polar::encode` | `Encoder<'c>`, `SystematicEncoder<'c>`, `EncodeWorkspace`, `extract_info_bits_into` |
-| `polar::decode` | `Outcome<R>`, `Report`, `OuterCheckStatus`, `ScDecoder<'c>`, `ScWorkspace<L>`, `SclDecoder<'c>`, `SclWorkspace<L>`, `BatchScWorkspaces<L>`, `BatchSclWorkspaces<L>`, `decode_sc_batch_into`, `decode_scl_batch_into`, *(parallel)* `decode_sc_batch_par_into`, `decode_scl_batch_par_into` |
+| `polar::encode` | `Encoder<'c, C = PolarCode>`, `SystematicEncoder<'c, C = PolarCode>`, `EncodeWorkspace`, `extract_info_bits_into` |
+| `polar::decode` | `Outcome<R>`, `Report`, `OuterCheckStatus`, `ScDecoder<'c, C = PolarCode>`, `ScWorkspace<L>`, `SclDecoder<'c, C = PolarCode>`, `SclWorkspace<L>`, `BatchScWorkspaces<L>`, `BatchSclWorkspaces<L>`, `decode_sc_batch_into`, `decode_scl_batch_into`, *(parallel)* `decode_sc_batch_par_into`, `decode_scl_batch_par_into` |
 | `polar::rate` | `RatePlan`, `Harq<L>`, `MAX_EVIDENCE_OBS`, `transmit_bits_into`, `transmit_word_into`, `dematch_into` |
 | `polar::nr` | `Profile`, `RateMode`, `Parameters`, `NrPlan`, `Q_1024`, `PI_IL_MAX`, `SUBBLOCK_P`, `mother_length`, `rate_mode` |
 

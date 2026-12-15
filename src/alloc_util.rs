@@ -3,6 +3,7 @@ use alloc::boxed::Box;
 use alloc::vec::Vec;
 use core::mem::size_of;
 
+#[allow(dead_code)]
 #[inline]
 pub(crate) fn checked_mul(count: usize, factor: usize) -> Result<usize, Error> {
     count

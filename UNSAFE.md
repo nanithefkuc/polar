@@ -10,4 +10,4 @@ proof (`RULES.md` `K1`, `A4`):
 
 | Where | Why unsafe remains |
 | --- | --- |
-| `tests/zero_alloc.rs`: `GlobalAlloc` counting-allocator shim (`alloc`, `alloc_zeroed`, `dealloc`, `realloc`) | Integration-test allocation counter delegating unchanged layouts and pointers to `std::alloc::System`. |
+| `tests/zero_alloc.rs`: `Counting` (`#[global_allocator] static GLOBAL: Counting`, `GlobalAlloc` impl: `alloc`, `alloc_zeroed`, `dealloc`, `realloc`) | Integration-test allocation counter updating a `const`-initialized thread-local `Cell` via `try_with` and delegating unchanged layouts and pointers to `std::alloc::System` (`ALLOCATION CONTRACT`, `THREAD SAFETY & UNWINDING`, `MEMORY VALIDITY`). |
