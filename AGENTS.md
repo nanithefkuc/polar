@@ -8,7 +8,7 @@ single-block profiles).
 
 - Registry package: `polar-codes` (`[lib] name = "polar"`).
 - MSRV: Rust `1.93`, edition `2024`, `#![no_std]` + `alloc`, `#![forbid(unsafe_code)]`, `#![warn(missing_docs)]`.
-- Dependencies: exact-pinned `fgf =4.5.0`, `softmetric =0.1.0`, `ratematch =0.1.0`, `linear-code =0.2.0` (`default-features = false`, no `matrix`/`gfm`), `sc-engine` (`v0.1.0`), optional `rayon = "1"` (`parallel`). No `rand`, `libm`, `archmage`, `simdispatch`, `gfm`, `reliability-engine`, or upstream `internals`.
+- Dependencies (`U4`): SemVer caret floors `fgf = "4.5.0"`, `softmetric = "0.1.0"`, `ratematch = "0.1.0"`, `linear-code = "0.2.0"` (`default-features = false`, no `matrix`/`gfm`), `sc-engine` (`tag = "v0.1.0"` until published), optional `rayon = "1.12.0"` (`parallel`). No `rand`, `libm`, `archmage`, `simdispatch`, `gfm`, `reliability-engine`, or upstream `internals`.
 - Features:
   - `default = ["std", "simd"]`
   - `std` — forwards `std` across dependencies.
