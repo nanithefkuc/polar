@@ -5,17 +5,17 @@ edition = "2024"
 rust-version = "1.93"
 publish = false
 license = "MIT"
-description = "Permissive competitor comparison harness for polar against syndrome, polar_codec, and comnum-fec"
+description = "Permissive competitor comparison harness for polar against syndrome, polar_codec, comnum-fec, and AFF3CT v4.8.0"
 
 [workspace]
 
 [dependencies]
 polar = { package = "polar-codes", path = "../..", features = ["std", "simd", "simd512", "parallel"] }
-softmetric = "=0.1.0"
-ratematch = "=0.1.0"
-linear-code = "=0.2.0"
+softmetric = "=0.1.1"
+ratematch = "=0.1.1"
+linear-code = "=0.2.1"
 wchannel = { git = "https://github.com/nanithefkuc/wchannel", tag = "v0.2.0" }
-sc-engine = { git = "https://github.com/nanithefkuc/sc-engine", tag = "v0.1.0" }
+sc-engine = "=0.1.1"
 
 # Strictly permissive (MIT / Apache-2.0) competitors only.
 syndrome = "=0.6.1"
@@ -25,6 +25,9 @@ rayon = "1"
 
 [dev-dependencies]
 criterion = { version = "=0.8.2", default-features = false, features = ["cargo_bench_support"] }
+
+[build-dependencies]
+cc = "1"
 
 [[bench]]
 name = "compare"

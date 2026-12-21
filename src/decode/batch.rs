@@ -423,6 +423,39 @@ pub fn decode_scl_batch_into<L: Llr, C: PolarPresentation>(
 }
 
 #[cfg(feature = "parallel")]
+fn choose_active_workers(
+    n: usize,
+    list_size: usize,
+    batch_len: usize,
+    slot_count: usize,
+    rule: Rule,
+    is_scl: bool,
+) -> usize {
+    let pool_threads = rayon::current_num_threads().max(1);
+    let avail = slot_count.min(batch_len).min(pool_threads);
+    if avail <= 1 {
+        return 1;
+    }
+    let rule_factor = if rule == Rule::Exact { 16usize } else { 1 };
+    let mode_factor = if is_scl {
+        list_size.saturating_mul(2).saturating_add(1)
+    } else {
+        1
+    };
+    let cost_per_frame = n.saturating_mul(mode_factor).saturating_mul(rule_factor);
+    let total_cost = cost_per_frame.saturating_mul(batch_len);
+    const MIN_PARALLEL_COST: usize = 4_096;
+    if total_cost < MIN_PARALLEL_COST {
+        return 1;
+    }
+    // Use all available pool workers (up to `slot_count` and `batch_len`) once
+    // above the serial cutoff: spawning fewer `rayon::join` tasks than the
+    // surrounding pool's thread count leaves idle threads waking and stealing
+    // across barriers, hurting latency on hybrid/SMT pools.
+    avail
+}
+
+#[cfg(feature = "parallel")]
 fn par_decode_divide_and_conquer<W, L, F>(
     n: usize,
     slots: &mut [W],
@@ -499,7 +532,14 @@ pub fn decode_sc_batch_par_into<L: Llr + Send + Sync, C: PolarPresentation + Syn
         return;
     }
 
-    let active = workspaces.workers().min(results.len());
+    let active = choose_active_workers(
+        n,
+        1,
+        results.len(),
+        workspaces.workers(),
+        decoder.rule(),
+        false,
+    );
     par_decode_divide_and_conquer(
         n,
         &mut workspaces.slots[..active],
@@ -546,7 +586,14 @@ pub fn decode_scl_batch_par_into<L: Llr + Send + Sync, C: PolarPresentation + Sy
         return;
     }
 
-    let active = workspaces.workers().min(results.len());
+    let active = choose_active_workers(
+        n,
+        decoder.list_size(),
+        results.len(),
+        workspaces.workers(),
+        decoder.rule(),
+        true,
+    );
     par_decode_divide_and_conquer(
         n,
         &mut workspaces.slots[..active],
@@ -875,6 +922,65 @@ mod tests {
                 assert_eq!(res_scl_seq, res_scl_par);
             }
         }
+
+        // Exercise dynamic chunk partitioning above threshold and verify bit-exactness.
+        let big_code =
+            PolarCode::from_constraints(256, &[const { Constraint::Free }; 256]).unwrap();
+        let big_sc = ScDecoder::new(&big_code, Rule::MinSum, Traversal::Fast).unwrap();
+        let big_scl = SclDecoder::new(&big_code, 4, Rule::MinSum, Traversal::Fast).unwrap();
+        let big_frames = 16usize;
+        let big_ch = vec![4i8; big_frames * 256];
+        let mut big_sc_seq_ws = BatchScWorkspaces::<i8>::new(&big_sc, 1).unwrap();
+        let mut big_sc_par_ws = BatchScWorkspaces::<i8>::new(&big_sc, 4).unwrap();
+        let mut big_out_seq = vec![0u8; big_frames * 256];
+        let mut big_out_par = vec![0u8; big_frames * 256];
+        let mut big_res_seq = vec![dummy_err(); big_frames];
+        let mut big_res_par = vec![dummy_err(); big_frames];
+        decode_sc_batch_into(
+            &big_sc,
+            &big_ch,
+            &mut big_sc_seq_ws,
+            &mut big_out_seq,
+            &mut big_res_seq,
+        );
+        decode_sc_batch_par_into(
+            &big_sc,
+            &big_ch,
+            &mut big_sc_par_ws,
+            &mut big_out_par,
+            &mut big_res_par,
+        );
+        assert_eq!(big_out_seq, big_out_par);
+        assert_eq!(big_res_seq, big_res_par);
+
+        let mut big_scl_seq_ws = BatchSclWorkspaces::<i8>::new(&big_scl, 1).unwrap();
+        let mut big_scl_par_ws = BatchSclWorkspaces::<i8>::new(&big_scl, 4).unwrap();
+        decode_scl_batch_into(
+            &big_scl,
+            &big_ch,
+            None,
+            &mut big_scl_seq_ws,
+            &mut big_out_seq,
+            &mut big_res_seq,
+        );
+        decode_scl_batch_par_into(
+            &big_scl,
+            &big_ch,
+            None,
+            &mut big_scl_par_ws,
+            &mut big_out_par,
+            &mut big_res_par,
+        );
+        assert_eq!(big_out_seq, big_out_par);
+        assert_eq!(big_res_seq, big_res_par);
+
+        assert_eq!(choose_active_workers(8, 1, 8, 4, Rule::MinSum, false), 1);
+        assert!(choose_active_workers(256, 1, 64, 8, Rule::MinSum, false) >= 1);
+        assert!(choose_active_workers(256, 4, 64, 8, Rule::MinSum, true) >= 1);
+        assert!(
+            choose_active_workers(256, 1, 64, 8, Rule::Exact, false)
+                >= choose_active_workers(256, 1, 64, 8, Rule::MinSum, false)
+        );
     }
 
     #[test]

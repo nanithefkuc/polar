@@ -1,11 +1,42 @@
 //! Outer CRC attachment plans, reusable zero-alloc workspaces, and causal constraint compilation.
 
-use crate::alloc_util::{alloc_vec_filled, try_reserve_vec};
+use crate::alloc_util::{alloc_boxed_filled, alloc_vec_filled, try_reserve_vec};
 use crate::code::Constraint;
 use crate::construction::FrozenSet;
+use crate::crc::poly::build_crc_table;
 use crate::crc::{Crc, InputInterleaver};
 use crate::error::Error;
+use alloc::boxed::Box;
 use alloc::vec::Vec;
+
+#[derive(Debug, Clone)]
+enum CrcTable {
+    Static(&'static [u32; 256]),
+    Owned(Box<[u32; 256]>),
+}
+
+impl CrcTable {
+    fn for_crc(crc: Crc) -> Result<Self, Error> {
+        if let Some(table) = crc.static_table() {
+            Ok(Self::Static(table))
+        } else {
+            let mut boxed = alloc_boxed_filled(256, 0u32)?;
+            boxed.copy_from_slice(&build_crc_table(crc.degree() as u8, crc.feedback_mask()));
+            let arr: Box<[u32; 256]> = boxed
+                .try_into()
+                .expect("256-entry CRC table length is exact");
+            Ok(Self::Owned(arr))
+        }
+    }
+
+    #[inline]
+    fn as_array(&self) -> &[u32; 256] {
+        match self {
+            Self::Static(t) => t,
+            Self::Owned(t) => t,
+        }
+    }
+}
 
 /// Policy governing how CRC parity checks integrate with the inner polar decoder.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -47,6 +78,14 @@ impl CrcWorkspace {
     }
 }
 
+impl PartialEq for CrcTable {
+    fn eq(&self, other: &Self) -> bool {
+        self.as_array() == other.as_array()
+    }
+}
+
+impl Eq for CrcTable {}
+
 /// Prepared outer CRC attachment, interleaving, verification, and causal
 /// compilation plan.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -54,6 +93,7 @@ pub struct CrcPlan {
     crc: Crc,
     interleaver: InputInterleaver,
     policy: CrcPolicy,
+    table: CrcTable,
 }
 
 impl CrcPlan {
@@ -61,7 +101,8 @@ impl CrcPlan {
     ///
     /// # Errors
     ///
-    /// Returns [`Error::InvalidDimension`] if `interleaver.len() < crc.degree()`.
+    /// - Returns [`Error::InvalidDimension`] if `interleaver.len() < crc.degree()`.
+    /// - Returns [`Error::ReserveFailed`] if custom CRC table allocation fails.
     pub fn new(crc: Crc, interleaver: InputInterleaver, policy: CrcPolicy) -> Result<Self, Error> {
         if interleaver.len() < crc.degree() {
             return Err(Error::InvalidDimension {
@@ -69,10 +110,12 @@ impl CrcPlan {
                 dimension: crc.degree(),
             });
         }
+        let table = CrcTable::for_crc(crc)?;
         Ok(Self {
             crc,
             interleaver,
             policy,
+            table,
         })
     }
 
@@ -163,7 +206,8 @@ impl CrcPlan {
             self.coded_len()
         );
 
-        self.crc.append_into(payload, &mut ws.buf)?;
+        self.crc
+            .append_with_table_into(payload, &mut ws.buf, self.table.as_array())?;
         self.interleaver.interleave_into(&ws.buf, out_interleaved_k);
         Ok(())
     }
@@ -202,7 +246,7 @@ impl CrcPlan {
 
         self.interleaver
             .deinterleave_into(interleaved_k, &mut ws.buf);
-        self.crc.verify(&ws.buf)
+        self.crc.verify_with_table(&ws.buf, self.table.as_array())
     }
 
     /// Deinterleaves `interleaved_k` and copies its `payload_len()` payload bits
@@ -282,7 +326,9 @@ impl CrcPlan {
 
         // Compute the linear CRC remainder row_masks[j] = D^r * D^{A - 1 - j} mod g(D)
         // in O(A) backwards shift steps, plus the affine constant vector on all-zero payload.
-        let const_reg = self.crc.compute_all_zero(payload_len);
+        let const_reg = self
+            .crc
+            .compute_all_zero_with_table(payload_len, self.table.as_array());
         let mut row_masks = alloc_vec_filled::<u32>(payload_len, 0)?;
         if payload_len > 0 {
             let mask_r = self.crc.mask_r();

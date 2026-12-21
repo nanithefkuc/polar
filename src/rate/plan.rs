@@ -58,6 +58,12 @@ pub struct RatePlan {
     schedule: Schedule,
     shortening: Shortening,
     code_fingerprint: u64,
+    is_injective: bool,
+}
+
+fn schedule_is_injective(schedule: &Schedule) -> bool {
+    let n = schedule.code_len();
+    schedule.tx_len() <= n && (0..n).all(|i| schedule.multiplicity(i) <= 1)
 }
 
 impl RatePlan {
@@ -103,10 +109,12 @@ impl RatePlan {
                 )?;
             }
         }
+        let is_injective = schedule_is_injective(&schedule);
         Ok(Self {
             schedule,
             shortening,
             code_fingerprint: code.fingerprint(),
+            is_injective,
         })
     }
 
@@ -144,10 +152,12 @@ impl RatePlan {
                 |msg, cw| encoder.encode_bits_into(msg, cw, &mut ws),
             )?;
         }
+        let is_injective = schedule_is_injective(&schedule);
         Ok(Self {
             schedule,
             shortening,
             code_fingerprint: code.fingerprint(),
+            is_injective,
         })
     }
 
@@ -170,10 +180,12 @@ impl RatePlan {
             });
         }
         let shortening = Shortening::new(n, &[])?;
+        let is_injective = schedule_is_injective(&schedule);
         Ok(Self {
             schedule,
             shortening,
             code_fingerprint: unshortened_fingerprint(n),
+            is_injective,
         })
     }
 
@@ -205,10 +217,12 @@ impl RatePlan {
         }
         validate_schedule_and_shortening(n, &schedule, &shortening)?;
         certify_static_upward_closure(n, &shortening, is_frozen)?;
+        let is_injective = schedule_is_injective(&schedule);
         Ok(Self {
             schedule,
             shortening,
             code_fingerprint: static_mask_fingerprint(is_frozen),
+            is_injective,
         })
     }
 
@@ -268,6 +282,12 @@ impl RatePlan {
     #[must_use]
     pub const fn code_fingerprint(&self) -> u64 {
         self.code_fingerprint
+    }
+
+    /// Returns `true` when every mother coordinate has fibre length at most `1`.
+    #[inline]
+    pub(crate) const fn is_injective(&self) -> bool {
+        self.is_injective
     }
 }
 

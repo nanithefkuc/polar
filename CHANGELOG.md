@@ -6,6 +6,29 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Updated runtime dependencies to crates.io SemVer caret floors: `fgf = "4.5.0"`,
+  `softmetric = "0.1.1"`, `ratematch = "0.1.1"`, `linear-code = "0.2.1"`, and
+  `sc-engine = "0.1.1"` (replacing the git-tagged `sc-engine` dependency).
+- Added the Arıkan/Vangala two-transform systematic encoding fast path in
+  `SystematicEncoder` for homogeneous (`FrozenZero`) monotone information sets,
+  retaining the universal Plotkin recursive solver with pure-subtree pruning for
+  non-monotone frozen sets and static affine (`FrozenOne`) constraints.
+- Switched CRC evaluation to precomputed left-aligned byte lookup tables
+  (`crc24c`/`crc24c_dci`, `crc11`, `crc6`, `crc16_ccitt`, `crc8`, and cached
+  tables in `CrcPlan` for custom polynomials).
+- Added a single-pass `dematch_into` fast path for injective (`E <= N`, fibre
+  length `<= 1`) schedules while preserving shortening-vs-received checks and
+  transactional `E > N` contradiction handling.
+- Added a `u64` shift-register recurrence in `Pac` for effective degree `< 64`,
+  keeping the general slice loop for degree `>= 64`.
+- Refined `decode_sc_batch_par_into` / `decode_scl_batch_par_into` worker
+  partitioning by `(N, L, batch_len, worker_count)` to avoid spawning Rayon
+  work below the serial cost threshold.
+- Added excluded MIT `AFF3CT v4.8.0` (`Decoder_polar_SC_fast_sys` /
+  `Decoder_polar_SCL_fast_sys`) comparison harness in `benches/compare`.
+
 ## [0.1.0] - Unreleased
 
 ### Added

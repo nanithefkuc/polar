@@ -20,6 +20,8 @@ pub const DEFAULT_DEPENDENCY_LIMIT: usize = 1 << 20;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Pac {
     taps: Box<[u8]>,
+    eff_deg: usize,
+    tap_mask: u64,
 }
 
 impl Pac {
@@ -37,15 +39,29 @@ impl Pac {
         if taps.is_empty() || taps[0] != 1 {
             return Err(Error::InvalidPrecoder { index: 0 });
         }
+        let mut eff_deg = 0usize;
         for (index, &tap) in taps.iter().enumerate().skip(1) {
             if tap > 1 {
                 return Err(Error::InvalidPrecoder { index });
+            }
+            if tap == 1 {
+                eff_deg = index;
+            }
+        }
+        let mut tap_mask = 0u64;
+        if eff_deg < 64 {
+            for (l, &tap) in taps.iter().enumerate().take(eff_deg + 1).skip(1) {
+                if tap == 1 {
+                    tap_mask |= 1u64 << (l - 1);
+                }
             }
         }
         let mut owned = try_reserve_vec::<u8>(taps.len())?;
         owned.extend_from_slice(taps);
         Ok(Self {
             taps: owned.into_boxed_slice(),
+            eff_deg,
+            tap_mask,
         })
     }
 
@@ -65,8 +81,8 @@ impl Pac {
     }
 
     #[inline]
-    fn effective_degree(&self) -> usize {
-        self.taps.iter().rposition(|&b| b == 1).unwrap_or(0)
+    const fn effective_degree(&self) -> usize {
+        self.eff_deg
     }
 
     /// Convolves unprecoded bits `v` into precoded transform-input bits `out_u`.
@@ -94,6 +110,20 @@ impl Pac {
         }
 
         let eff_deg = self.effective_degree();
+        if eff_deg == 0 {
+            out_u.copy_from_slice(v);
+            return;
+        }
+        if eff_deg < 64 {
+            let mask = self.tap_mask;
+            let mut state = 0u64;
+            for (&vi, dst) in v.iter().zip(out_u.iter_mut()) {
+                let parity = ((state & mask).count_ones() & 1) as u8;
+                *dst = vi ^ parity;
+                state = (state << 1) | u64::from(vi);
+            }
+            return;
+        }
         for (i, (&vi, dst)) in v.iter().zip(out_u.iter_mut()).enumerate() {
             let mut acc = vi;
             let max_l = i.min(eff_deg);
@@ -131,6 +161,21 @@ impl Pac {
         }
 
         let eff_deg = self.effective_degree();
+        if eff_deg == 0 {
+            out_v.copy_from_slice(u);
+            return;
+        }
+        if eff_deg < 64 {
+            let mask = self.tap_mask;
+            let mut state = 0u64;
+            for (&ui, dst) in u.iter().zip(out_v.iter_mut()) {
+                let parity = ((state & mask).count_ones() & 1) as u8;
+                let vi = ui ^ parity;
+                *dst = vi;
+                state = (state << 1) | u64::from(vi);
+            }
+            return;
+        }
         for (i, &ui) in u.iter().enumerate() {
             let mut acc = ui;
             let max_l = i.min(eff_deg);
@@ -159,6 +204,19 @@ impl Pac {
         let mut h = alloc_vec_filled::<u8>(length, 0)?;
         h[0] = 1;
         let eff_deg = self.effective_degree();
+        if eff_deg == 0 {
+            return Ok(h);
+        }
+        if eff_deg < 64 {
+            let mask = self.tap_mask;
+            let mut state = 1u64;
+            for slot in &mut h[1..] {
+                let ht = ((state & mask).count_ones() & 1) as u8;
+                *slot = ht;
+                state = (state << 1) | u64::from(ht);
+            }
+            return Ok(h);
+        }
         for t in 1..length {
             let max_l = t.min(eff_deg);
             let mut acc = 0u8;
@@ -331,16 +389,35 @@ mod tests {
         assert_eq!(unit[0], 1);
         assert!(unit[1..].iter().all(|&b| b == 0));
 
-        // Round-trip convolve_into <-> recover_v_into across all lengths and trailing zeros
+        // Round-trip convolve_into <-> recover_v_into across all lengths and trailing zeros,
+        // including the degree-63 shift-register boundary and degree >= 64 slice fallback.
+        let mut taps63 = vec![0u8; 64];
+        taps63[0] = 1;
+        taps63[7] = 1;
+        taps63[63] = 1;
+        let mut taps64 = vec![0u8; 65];
+        taps64[0] = 1;
+        taps64[1] = 1;
+        taps64[31] = 1;
+        taps64[64] = 1;
+        let mut taps70 = vec![0u8; 71];
+        taps70[0] = 1;
+        taps70[3] = 1;
+        taps70[65] = 1;
+        taps70[70] = 1;
+
         for pac in [
             Pac::new(&[1]).unwrap(),
             Pac::new(&[1, 1, 0]).unwrap(),
             pac_1d,
             pac_lfsr,
             pac_133,
+            Pac::new(&taps63).unwrap(),
+            Pac::new(&taps64).unwrap(),
+            Pac::new(&taps70).unwrap(),
         ] {
             let mut seed = 0x1234_5678_9abc_def0_u64;
-            for n in [0usize, 1, 2, 7, 16, 64] {
+            for n in [0usize, 1, 2, 7, 16, 64, 128] {
                 let mut v = vec![0u8; n];
                 for slot in &mut v {
                     seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
@@ -351,6 +428,14 @@ mod tests {
                 pac.convolve_into(&v, &mut u);
                 pac.recover_v_into(&u, &mut recovered);
                 assert_eq!(recovered, v);
+
+                let h = pac.inverse_taps(n).unwrap();
+                if n > 0 {
+                    let mut unit = vec![0u8; n];
+                    pac.convolve_into(&h, &mut unit);
+                    assert_eq!(unit[0], 1);
+                    assert!(unit[1..].iter().all(|&b| b == 0));
+                }
             }
         }
     }
