@@ -131,14 +131,44 @@ pub fn dematch_into<L: Llr>(plan: &RatePlan, received: &[L], out: &mut [L]) -> R
 
     let schedule = plan.schedule();
     let shortening = plan.shortening();
+    let has_shortening = !shortening.is_empty();
 
+    // Fast path for E <= N injective schedules (every fibre has length <= 1):
+    // no multi-observation contradiction is possible, so check shortening vs
+    // received explicitly before writing `out` in a single pass.
+    if plan.is_injective() {
+        if has_shortening {
+            for &s in shortening.indices() {
+                let coord = s as usize;
+                let fibre = schedule.fibre(coord);
+                if !fibre.is_empty() {
+                    let v = received[fibre[0] as usize].canonicalize();
+                    if v.is_infinite() && v.is_negative() {
+                        return Err(Error::ContradictoryEvidence { coordinate: coord });
+                    }
+                }
+            }
+        }
+        out.fill(L::default());
+        for (j, &coord) in schedule.tx_to_code().iter().enumerate() {
+            out[coord as usize] = received[j].canonicalize();
+        }
+        if has_shortening {
+            for &s in shortening.indices() {
+                out[s as usize] = L::INFINITY;
+            }
+        }
+        return Ok(());
+    }
+
+    // General transactional path for repetition / E > N schedules.
     // Pass 1: contradiction preflight across every coordinate before touching `out`.
     for i in 0..n {
         let fibre = schedule.fibre(i);
         if fibre.is_empty() {
             continue;
         }
-        let mut has_pos_inf = shortening.contains(i);
+        let mut has_pos_inf = has_shortening && shortening.contains(i);
         let mut has_neg_inf = false;
         for &j in fibre {
             let v = received[j as usize].canonicalize();
@@ -157,7 +187,7 @@ pub fn dematch_into<L: Llr>(plan: &RatePlan, received: &[L], out: &mut [L]) -> R
 
     // Pass 2: stack-local widened accumulation with zero heap allocation.
     for (i, slot) in out.iter_mut().enumerate() {
-        if shortening.contains(i) {
+        if has_shortening && shortening.contains(i) {
             *slot = L::INFINITY;
             continue;
         }

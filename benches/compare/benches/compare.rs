@@ -15,8 +15,8 @@ use polar::nr::Profile;
 use polar::rate::dematch_into;
 use polar_codec::{DecoderPolar, EncoderPolar};
 use polar_compare::{
-    FRAME_COUNT, NrBundle, NrFrame, StaticBundle, StaticFrame, make_nr_bundle, make_static_bundle,
-    verify_all,
+    FRAME_COUNT, NrBundle, NrFrame, StaticBundle, StaticFrame, aff3ct, make_nr_bundle,
+    make_static_bundle, verify_all,
 };
 use sc_engine::{Rule, Traversal};
 use softmetric::llr::Llr;
@@ -178,6 +178,17 @@ fn bench_static_sc(c: &mut Criterion) {
             });
         });
 
+        let mut dec_aff3ct = aff3ct::Aff3ctSc::new(k, n, &bundle.geom.is_frozen);
+        let mut out_aff3ct = vec![0u8; n];
+        idx = 0;
+        group.bench_function("aff3ct_sc_fast_sys", |b| {
+            b.iter(|| {
+                let ch = &bundle.frames[idx].f32_llrs;
+                idx = (idx + 1) % FRAME_COUNT;
+                dec_aff3ct.decode_cw(black_box(ch), black_box(&mut out_aff3ct));
+            });
+        });
+
         group.finish();
     }
 }
@@ -228,6 +239,18 @@ fn bench_static_scl(c: &mut Criterion) {
                     let ch = &bundle.frames[idx].f64_llrs;
                     idx = (idx + 1) % FRAME_COUNT;
                     black_box(dec_comnum.decode_list(black_box(ch)).unwrap())
+                });
+            });
+
+            let mut dec_aff3ct =
+                aff3ct::Aff3ctScl::new(k, n, list_size, &bundle.geom.is_frozen);
+            let mut out_aff3ct = vec![0u8; n];
+            idx = 0;
+            group.bench_function("aff3ct_scl_fast_sys", |b| {
+                b.iter(|| {
+                    let ch = &bundle.frames[idx].f32_llrs;
+                    idx = (idx + 1) % FRAME_COUNT;
+                    dec_aff3ct.decode_cw(black_box(ch), black_box(&mut out_aff3ct));
                 });
             });
 
@@ -306,6 +329,10 @@ fn configured_criterion() -> Criterion {
     let report = verify_all();
     assert_eq!(report.static_geometries_verified, 2);
     assert_eq!(report.nr_configs_verified, 13);
+    eprintln!(
+        "polar-compare: verified all; AFF3CT MIPP f32 lanes = {}",
+        aff3ct::mipp_lanes_f32()
+    );
     Criterion::default()
         .sample_size(20)
         .warm_up_time(Duration::from_millis(500))

@@ -2,6 +2,77 @@
 
 use crate::error::Error;
 
+/// Builds a 256-entry MSB-first byte lookup table for a degree-`r` (`1..=32`)
+/// CRC generator with left-aligned feedback mask `poly_aligned = feedback_mask << (32 - r)`.
+pub(crate) const fn build_crc_table(degree: u8, feedback_mask: u32) -> [u32; 256] {
+    let shift = 32 - degree as u32;
+    let poly_aligned = feedback_mask << shift;
+    let mut table = [0u32; 256];
+    let mut byte = 0usize;
+    while byte < 256 {
+        let mut val = (byte as u32) << 24;
+        let mut bit = 0u32;
+        while bit < 8 {
+            let msb = val & 0x8000_0000;
+            val <<= 1;
+            if msb != 0 {
+                val ^= poly_aligned;
+            }
+            bit += 1;
+        }
+        table[byte] = val;
+        byte += 1;
+    }
+    table
+}
+
+const CRC24C_TABLE: [u32; 256] = build_crc_table(24, 0x00B2_B117);
+const CRC11_TABLE: [u32; 256] = build_crc_table(11, 0x621);
+const CRC6_TABLE: [u32; 256] = build_crc_table(6, 0x21);
+const CRC16_CCITT_TABLE: [u32; 256] = build_crc_table(16, 0x1021);
+const CRC8_TABLE: [u32; 256] = build_crc_table(8, 0x07);
+
+#[inline]
+const fn static_prefix_init_aligned(degree: u8, feedback_mask: u32) -> u32 {
+    let shift = 32 - degree as u32;
+    let poly_aligned = feedback_mask << shift;
+    let mut reg = 0u32;
+    let mut i = 0u8;
+    while i < degree {
+        let top = (reg >> 31) ^ 1;
+        reg <<= 1;
+        if top != 0 {
+            reg ^= poly_aligned;
+        }
+        i += 1;
+    }
+    reg
+}
+
+const CRC24C_PREFIX_INIT_ALIGNED: u32 = static_prefix_init_aligned(24, 0x00B2_B117);
+
+/// Packs 8 canonical unpacked MSB-first binary bytes (`0 | 1`) into one `u8`.
+///
+/// Caller verifies `(w & 0xFEFE_FEFE_FEFE_FEFE) == 0` where `w = u64::from_be_bytes(chunk)`.
+#[inline]
+const fn pack_8_bits_msb(w: u64) -> u8 {
+    // Byte k (from MSB) contributes bit (7 - k) with zero inter-byte carries.
+    (w.wrapping_mul(0x0102_0408_1020_4080u64) >> 56) as u8
+}
+
+#[inline]
+fn find_invalid_bit_in_chunk(chunk: &[u8], base: usize) -> Error {
+    for (offset, &bit) in chunk.iter().enumerate() {
+        if bit > 1 {
+            return Error::InvalidBit {
+                index: base + offset,
+                value: bit,
+            };
+        }
+    }
+    unreachable!("chunk failed binary mask check")
+}
+
 /// Non-reflected MSB-first binary CRC specification of degree `r` in `1..=32`.
 ///
 /// For input bit vector `a[0..A]` and optional `r`-bit all-ones prefix
@@ -164,34 +235,152 @@ impl Crc {
     }
 
     #[inline]
-    fn step_bit(&self, reg: u32, bit: u8) -> u32 {
-        let shift_msb = usize::from(self.degree - 1);
-        let top = ((reg >> shift_msb) & 1) ^ u32::from(bit);
-        let shifted = (reg << 1) & self.mask_r();
-        if top != 0 {
-            shifted ^ self.feedback_mask
-        } else {
-            shifted
+    pub(crate) fn static_table(&self) -> Option<&'static [u32; 256]> {
+        match (self.degree, self.feedback_mask) {
+            (24, 0x00B2_B117) => Some(&CRC24C_TABLE),
+            (11, 0x621) => Some(&CRC11_TABLE),
+            (6, 0x21) => Some(&CRC6_TABLE),
+            (16, 0x1021) => Some(&CRC16_CCITT_TABLE),
+            (8, 0x07) => Some(&CRC8_TABLE),
+            _ => None,
         }
     }
 
     #[inline]
-    fn initial_reg(&self) -> u32 {
-        let mut reg = 0u32;
-        if self.prefix_ones {
-            for _ in 0..self.degree {
-                reg = self.step_bit(reg, 1);
-            }
-        }
-        reg
+    fn shift_align(&self) -> u32 {
+        32 - u32::from(self.degree)
     }
 
-    pub(crate) fn compute_all_zero(&self, payload_len: usize) -> u32 {
-        let mut reg = self.initial_reg();
-        for _ in 0..payload_len {
-            reg = self.step_bit(reg, 0);
+    #[inline]
+    fn initial_reg_aligned(&self) -> u32 {
+        if !self.prefix_ones {
+            return 0;
         }
-        reg ^ self.xor_mask
+        if self.degree == 24 && self.feedback_mask == 0x00B2_B117 {
+            return CRC24C_PREFIX_INIT_ALIGNED;
+        }
+        static_prefix_init_aligned(self.degree, self.feedback_mask)
+    }
+
+    pub(crate) fn compute_all_zero_with_table(
+        &self,
+        payload_len: usize,
+        table: &[u32; 256],
+    ) -> u32 {
+        let shift = self.shift_align();
+        let poly_aligned = self.feedback_mask << shift;
+        let mut reg = self.initial_reg_aligned();
+        let full_bytes = payload_len / 8;
+        for _ in 0..full_bytes {
+            let idx = (reg >> 24) as usize;
+            reg = (reg << 8) ^ table[idx];
+        }
+        for _ in 0..(payload_len % 8) {
+            let msb = reg & 0x8000_0000;
+            reg <<= 1;
+            if msb != 0 {
+                reg ^= poly_aligned;
+            }
+        }
+        (reg >> shift) ^ self.xor_mask
+    }
+
+    pub(crate) fn compute_with_table(
+        &self,
+        msg_bits: &[u8],
+        table: &[u32; 256],
+    ) -> Result<u32, Error> {
+        let shift = self.shift_align();
+        let poly_aligned = self.feedback_mask << shift;
+        let mut reg = self.initial_reg_aligned();
+
+        let (chunks, remainder) = msg_bits.as_chunks::<8>();
+        let mut base = 0usize;
+        for &raw in chunks {
+            let w = u64::from_be_bytes(raw);
+            if (w & 0xFEFE_FEFE_FEFE_FEFEu64) != 0 {
+                return Err(find_invalid_bit_in_chunk(&raw, base));
+            }
+            let byte = pack_8_bits_msb(w);
+            let idx = (((reg >> 24) as u8) ^ byte) as usize;
+            reg = (reg << 8) ^ table[idx];
+            base += 8;
+        }
+
+        for (offset, &bit) in remainder.iter().enumerate() {
+            if bit > 1 {
+                return Err(Error::InvalidBit {
+                    index: base + offset,
+                    value: bit,
+                });
+            }
+            let top = ((reg >> 31) ^ u32::from(bit)) != 0;
+            reg <<= 1;
+            if top {
+                reg ^= poly_aligned;
+            }
+        }
+        Ok((reg >> shift) ^ self.xor_mask)
+    }
+
+    #[inline]
+    pub(crate) fn append_with_table_into(
+        &self,
+        msg_bits: &[u8],
+        out_k_bits: &mut [u8],
+        table: &[u32; 256],
+    ) -> Result<(), Error> {
+        let r = self.degree();
+        let crc = self.compute_with_table(msg_bits, table)?;
+        let (msg_dst, parity_dst) = out_k_bits.split_at_mut(msg_bits.len());
+        msg_dst.copy_from_slice(msg_bits);
+        for (s, slot) in parity_dst.iter_mut().enumerate() {
+            *slot = ((crc >> (r - 1 - s)) & 1) as u8;
+        }
+        Ok(())
+    }
+
+    #[inline]
+    pub(crate) fn verify_with_table(
+        &self,
+        k_bits: &[u8],
+        table: &[u32; 256],
+    ) -> Result<bool, Error> {
+        let r = self.degree();
+        let (msg, parity) = k_bits.split_at(k_bits.len() - r);
+        let expected = self.compute_with_table(msg, table)?;
+        let mut received = 0u32;
+        for (offset, &bit) in parity.iter().enumerate() {
+            if bit > 1 {
+                return Err(Error::InvalidBit {
+                    index: msg.len() + offset,
+                    value: bit,
+                });
+            }
+            received = (received << 1) | u32::from(bit);
+        }
+        Ok(received == expected)
+    }
+
+    fn compute_custom(&self, msg_bits: &[u8]) -> Result<u32, Error> {
+        if msg_bits.len() >= 16 {
+            let table = build_crc_table(self.degree, self.feedback_mask);
+            return self.compute_with_table(msg_bits, &table);
+        }
+        let shift = self.shift_align();
+        let poly_aligned = self.feedback_mask << shift;
+        let mut reg = self.initial_reg_aligned();
+        for (index, &bit) in msg_bits.iter().enumerate() {
+            if bit > 1 {
+                return Err(Error::InvalidBit { index, value: bit });
+            }
+            let top = ((reg >> 31) ^ u32::from(bit)) != 0;
+            reg <<= 1;
+            if top {
+                reg ^= poly_aligned;
+            }
+        }
+        Ok((reg >> shift) ^ self.xor_mask)
     }
 
     /// Computes the `degree()`-bit CRC remainder of unpacked binary `msg_bits` (`0 | 1`).
@@ -203,16 +392,11 @@ impl Crc {
     ///
     /// Returns [`Error::InvalidBit`] if any byte in `msg_bits` exceeds `1`.
     pub fn compute(&self, msg_bits: &[u8]) -> Result<u32, Error> {
-        for (index, &bit) in msg_bits.iter().enumerate() {
-            if bit > 1 {
-                return Err(Error::InvalidBit { index, value: bit });
-            }
+        if let Some(table) = self.static_table() {
+            self.compute_with_table(msg_bits, table)
+        } else {
+            self.compute_custom(msg_bits)
         }
-        let mut reg = self.initial_reg();
-        for &bit in msg_bits {
-            reg = self.step_bit(reg, bit);
-        }
-        Ok(reg ^ self.xor_mask)
     }
 
     /// Copies `msg_bits` into `out_k_bits[..msg_bits.len()]` and appends the
@@ -282,7 +466,7 @@ impl Crc {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use alloc::vec;
+    use alloc::{vec, vec::Vec};
 
     /// Independent polynomial long division over `GF(2)[D]` for test verification.
     fn poly_long_div_crc(crc: Crc, msg: &[u8]) -> u32 {
@@ -343,6 +527,24 @@ mod tests {
         assert_eq!(c32.polynomial(), 0x1_04C1_1DB7);
         let msg = [1u8, 0, 1, 1, 0, 0, 1, 0, 1];
         assert_eq!(c32.compute(&msg).unwrap(), poly_long_div_crc(c32, &msg));
+        let long_msg: Vec<u8> = (0..45).map(|i| ((i * 7 + 3) & 1) as u8).collect();
+        assert_eq!(
+            c32.compute(&long_msg).unwrap(),
+            poly_long_div_crc(c32, &long_msg)
+        );
+        let mut bad_long = long_msg;
+        bad_long[17] = 5;
+        assert_eq!(
+            c32.compute(&bad_long),
+            Err(Error::InvalidBit {
+                index: 17,
+                value: 5
+            })
+        );
+        // Custom polynomial with prefix_ones = true and degree < 8.
+        let c5 = Crc::custom(5, 0b10_0101, true, 0x1A).unwrap();
+        let m5: Vec<u8> = (0..37).map(|i| ((i * 3 + 1) & 1) as u8).collect();
+        assert_eq!(c5.compute(&m5).unwrap(), poly_long_div_crc(c5, &m5));
 
         assert_eq!(Crc::crc24c().polynomial(), 0x1B2_B117);
         assert_eq!(Crc::crc11().polynomial(), 0xE21);
@@ -423,6 +625,19 @@ mod tests {
             Err(Error::InvalidBit { index: 1, value: 2 })
         );
         assert_eq!(out, vec![7u8; 8]);
+
+        // Test every standard CRC on long messages spanning multiple 8-bit chunks + remainders.
+        for len in [0usize, 1, 7, 8, 9, 15, 16, 23, 64, 140, 359] {
+            let long: Vec<u8> = (0..len).map(|i| ((i * 11 + 5) % 3 == 0) as u8).collect();
+            for crc in specs {
+                assert_eq!(
+                    crc.compute(&long).unwrap(),
+                    poly_long_div_crc(crc, &long),
+                    "len={len} deg={}",
+                    crc.degree()
+                );
+            }
+        }
     }
 
     #[test]
